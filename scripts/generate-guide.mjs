@@ -106,8 +106,25 @@ Accept: application/json, text/event-stream</pre>
 <li>File-upload tools (jar, icon, gallery) read local file paths, so they work in local stdio mode. On the hosted endpoint, reads and metadata edits work; your local files are not reachable.</li>
 <li>Modrinth rate limit is about 300 requests per minute per IP.</li></ul>`;
 
-const CONNECT_HTML = `<h2>Connect your agent</h2>
-<h3>Hosted (Vercel) — HTTP MCP</h3>
+const CONNECT_HTML = `<h2 id="connect">Connect your agent — every client</h2>
+<div class="note"><p><b>Server URL:</b> <code>${SITE}/mcp</code> · <b>Name:</b> <code>Modrinthmcp MCP</code> · <b>Transport:</b> Streamable HTTP · <b>Guide:</b> <a href="${SITE}/guide">${SITE}/guide</a></p>
+<p>READ tools work with <b>No sign-in</b>. For AUTH/WRITE tools, choose <b>API key</b> and send your own Modrinth token in the custom header <code>X-Modrinth-Token</code>. Do not choose OAuth, Authorization Bearer, x-api-key, api-key, x-api-token, or x-auth-token for the Modrinth token — this server reads only <code>X-Modrinth-Token</code> (plus optional endpoint-protection Bearer, explained below).</p></div>
+<h3>1. Claude app / Claude.ai — Add custom connector</h3>
+<ol>
+<li>Open <b>Settings → Connectors → Add custom connector</b>.</li>
+<li><b>Server URL:</b> <code>${SITE}/mcp</code></li>
+<li><b>Name:</b> <code>Modrinthmcp MCP</code></li>
+<li><b>Sign-in method:</b> choose <b>API key</b>. If Claude says “Couldn't detect the sign-in method”, that is expected — this server does not use OAuth.</li>
+<li>For the API-key header, choose <b>Custom header…</b> (not Authorization: Bearer).</li>
+<li><b>Header name:</b> <code>X-Modrinth-Token</code></li>
+<li><b>Header value:</b> paste only your own Modrinth personal access token, for example <code>mrp_xxxxxxxxxxxxxxxxxxxx</code>. Do not add <code>Bearer</code> before it.</li>
+<li>Tap <b>Add</b>, enable the connector in a chat, then test: “Search Modrinth for Sodium.”</li>
+</ol>
+<p><b>Read-only option:</b> choose <b>No sign-in</b> instead of API key. Search/read tools work; AUTH and WRITE tools will ask for a token. Create a token in your Modrinth account settings and give it only the scopes you need.</p>
+<h3>2. Claude Code — hosted HTTP</h3>
+<pre>claude mcp add --transport http modrinth ${SITE}/mcp \
+  --header "X-Modrinth-Token: YOUR_OWN_MODRINTH_TOKEN"</pre>
+<p>Read-only: omit the <code>--header</code> line. Verify with <code>claude mcp list</code>, <code>claude mcp get modrinth</code>, or <code>/mcp</code> inside Claude Code. Project JSON (<code>.mcp.json</code>):</p>
 <pre>{
   "mcpServers": {
     "modrinth": {
@@ -117,18 +134,69 @@ const CONNECT_HTML = `<h2>Connect your agent</h2>
     }
   }
 }</pre>
-<h3>Claude Code (local stdio)</h3>
-<pre>claude mcp add modrinth -- node /absolute/path/to/modrinth-mcp/dist/index.js</pre>
-<h3>Gemini CLI / Claude Desktop (local stdio)</h3>
+<h3>3. Gemini CLI — hosted HTTP</h3>
+<pre>gemini mcp add --transport http --scope user \
+  --header "X-Modrinth-Token: YOUR_OWN_MODRINTH_TOKEN" \
+  modrinth ${SITE}/mcp</pre>
+<p>Or add this to <code>~/.gemini/settings.json</code> (all projects) or <code>.gemini/settings.json</code> (one project). Gemini uses <code>httpUrl</code> for Streamable HTTP; <code>url</code> means SSE, so do not swap them.</p>
+<pre>{
+  "mcpServers": {
+    "modrinth": {
+      "httpUrl": "${SITE}/mcp",
+      "headers": { "X-Modrinth-Token": "YOUR_OWN_MODRINTH_TOKEN" },
+      "trust": false
+    }
+  }
+}</pre>
+<p>Verify with <code>gemini mcp list</code> or <code>/mcp list</code>. Keep <code>trust: false</code> so write tools still ask for confirmation.</p>
+<h3>4. Cursor — hosted HTTP</h3>
+<p>Add to <code>.cursor/mcp.json</code> (project) or <code>~/.cursor/mcp.json</code> (global), then enable it in Cursor MCP settings:</p>
+<pre>{
+  "mcpServers": {
+    "modrinth": {
+      "url": "${SITE}/mcp",
+      "headers": { "X-Modrinth-Token": "${"$"}{env:MODRINTH_TOKEN}" }
+    }
+  }
+}</pre>
+<h3>5. Any other MCP client / raw HTTP</h3>
+<p>Use Streamable HTTP, URL <code>${SITE}/mcp</code>, and this header when you need AUTH/WRITE tools:</p>
+<pre>POST ${SITE}/mcp
+X-Modrinth-Token: YOUR_OWN_MODRINTH_TOKEN
+Content-Type: application/json
+Accept: application/json, text/event-stream</pre>
+<h3>6. Local stdio (Claude Code, Gemini CLI, Claude Desktop, Cursor)</h3>
+<p>Local mode is required for jar/icon/gallery file uploads because those tools read files from your computer.</p>
+<pre>git clone https://github.com/Its2Pawan/Modrinth-mcp-for-agents.git
+cd Modrinth-mcp-for-agents
+npm install
+npm run build</pre>
 <pre>{
   "mcpServers": {
     "modrinth": {
       "command": "node",
-      "args": ["/absolute/path/to/modrinth-mcp/dist/index.js"],
-      "env": { "MODRINTH_TOKEN": "" }
+      "args": ["/absolute/path/to/Modrinth-mcp-for-agents/dist/index.js"],
+      "env": { "MODRINTH_TOKEN": "YOUR_OWN_MODRINTH_TOKEN" }
     }
   }
-}</pre>`;
+}</pre>
+<p>Claude Code shortcut: <code>claude mcp add --env MODRINTH_TOKEN=YOUR_OWN_MODRINTH_TOKEN modrinth -- node /absolute/path/to/Modrinth-mcp-for-agents/dist/index.js</code></p>
+<h3>Token, scopes, and safety</h3>
+<ul>
+<li>Your token is forwarded to Modrinth only for that request; this server does not store or log it.</li>
+<li>Never commit a real token to GitHub or paste it into a public config. Use the client's secret/API-key field or an environment variable.</li>
+<li>Give the token only needed scopes, for example project/version read or write scopes for uploads/edits.</li>
+<li>Every WRITE/DELETE also requires <code>confirm=true</code> after you explicitly approve that exact change.</li>
+<li>If a self-hosted deployment sets <code>MCP_BEARER_TOKEN</code>, that is separate endpoint protection: also send <code>Authorization: Bearer &lt;MCP_BEARER_TOKEN&gt;</code>. It is not your Modrinth token.</li>
+</ul>
+<h3>Troubleshooting</h3>
+<ul>
+<li><b>Couldn't detect sign-in / OAuth failed:</b> choose API key → Custom header → <code>X-Modrinth-Token</code>, or No sign-in for reads.</li>
+<li><b>401 / token required:</b> header name is wrong, token is empty/expired, or token lacks the needed scope.</li>
+<li><b>Tools list empty:</b> URL must end in <code>/mcp</code>, not <code>/guide</code>; remove and re-add the connector.</li>
+<li><b>Upload cannot find file:</b> hosted mode cannot read your local jar; use local stdio mode.</li>
+<li><b>Gemini connection error:</b> use <code>httpUrl</code>, not <code>url</code>, for this Streamable HTTP endpoint.</li>
+</ul>`;
 
 function paramList(t) {
   const props = t.inputSchema?.properties || {};
@@ -199,6 +267,14 @@ MCP endpoint: POST ${SITE}/mcp (also /api/mcp). Public READ tools (${counts.READ
 AUTH (${counts.AUTH}) and WRITE (${counts.WRITE}) tools: send your own Modrinth token per-request in the \`X-Modrinth-Token: <token>\` header (never stored or logged), or set MODRINTH_TOKEN for local stdio.
 Every WRITE/DELETE also needs confirm=true, only after explicit user approval of that exact change. Never invent IDs; search/get first. Rate limit about 300/min per IP.
 File-upload tools read local paths and work in local stdio mode; the hosted endpoint supports reads and metadata edits.
+
+## Connect
+- Claude app custom connector: Server URL ${SITE}/mcp, Name Modrinthmcp MCP, Sign-in method API key, Custom header name X-Modrinth-Token, value = user's own Modrinth token only (no Bearer prefix). No sign-in = READ tools only. Do not use OAuth/Bearer/x-api-key for Modrinth token.
+- Claude Code hosted: claude mcp add --transport http modrinth ${SITE}/mcp --header "X-Modrinth-Token: YOUR_OWN_MODRINTH_TOKEN"
+- Gemini CLI hosted: gemini mcp add --transport http --scope user --header "X-Modrinth-Token: YOUR_OWN_MODRINTH_TOKEN" modrinth ${SITE}/mcp ; settings.json uses httpUrl (not url) + headers + trust:false.
+- Cursor: .cursor/mcp.json or ~/.cursor/mcp.json with url ${SITE}/mcp and headers X-Modrinth-Token.
+- Local stdio: node dist/index.js with env MODRINTH_TOKEN; required for local file uploads.
+- Verify: ask agent to search Modrinth for Sodium; check tools list contains 69 tools.
 
 ## Tools (${tools.length})
 ${byCat.map(([c, l]) => `\n### ${c} (${l.length})\n` + l.map((t) => `- \`${t.name}\` [${t.kind}] ${t.description} Example: ${JSON.stringify(t.example)}`).join("\n")).join("\n")}

@@ -1,0 +1,8 @@
+Claude app custom connector
+Server URL: https://modrinthmcp.vercel.app/mcp
+Name: Modrinthmcp MCP
+Sign-in method: API key
+Header type: Custom header
+Header name: X-Modrinth-Token
+Header value: YOUR_OWN_MODRINTH_TOKEN (no Bearer prefix)
+Read-only alternative: No sign-in

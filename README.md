@@ -42,6 +42,99 @@ Safety: public reads need no token. AUTH reads need a token. Every WRITE/DELETE
 needs a token (per-request `X-Modrinth-Token` header or `MODRINTH_TOKEN` env)
 **and** `confirm=true` after explicit user approval of that exact change.
 
+## Connect — every client (hosted demo)
+
+- **Server URL:** `https://modrinthmcp.vercel.app/mcp`
+- **Name:** `Modrinthmcp MCP`
+- **Transport:** Streamable HTTP
+- **Guide:** https://modrinthmcp.vercel.app/guide
+
+READ tools work with **No sign-in**. For AUTH/WRITE tools, choose **API key**
+and send your own Modrinth token in the custom header `X-Modrinth-Token`.
+Do not choose OAuth, Authorization Bearer, `x-api-key`, `api-key`,
+`x-api-token`, or `x-auth-token` for the Modrinth token.
+
+### Claude app / Claude.ai — Add custom connector
+
+1. Open **Settings → Connectors → Add custom connector**.
+2. **Server URL:** `https://modrinthmcp.vercel.app/mcp`
+3. **Name:** `Modrinthmcp MCP`
+4. **Sign-in method:** **API key**. “Couldn't detect the sign-in method” is
+   expected because this server does not use OAuth.
+5. Choose **Custom header…** (not Authorization: Bearer).
+6. **Header name:** `X-Modrinth-Token`
+7. **Header value:** only your Modrinth token, e.g. `mrp_xxxx` — no `Bearer` prefix.
+8. Tap **Add**, enable the connector, test: “Search Modrinth for Sodium.”
+
+Read-only option: choose **No sign-in**; AUTH/WRITE tools will require a token.
+
+### Claude Code — hosted HTTP
+
+```bash
+claude mcp add --transport http modrinth https://modrinthmcp.vercel.app/mcp \
+  --header "X-Modrinth-Token: YOUR_OWN_MODRINTH_TOKEN"
+```
+
+Verify with `claude mcp list`, `claude mcp get modrinth`, or `/mcp`.
+
+### Gemini CLI — hosted HTTP
+
+```bash
+gemini mcp add --transport http --scope user \
+  --header "X-Modrinth-Token: YOUR_OWN_MODRINTH_TOKEN" \
+  modrinth https://modrinthmcp.vercel.app/mcp
+```
+
+Or `~/.gemini/settings.json` — Gemini uses `httpUrl` for Streamable HTTP
+(`url` means SSE):
+
+```json
+{
+  "mcpServers": {
+    "modrinth": {
+      "httpUrl": "https://modrinthmcp.vercel.app/mcp",
+      "headers": { "X-Modrinth-Token": "YOUR_OWN_MODRINTH_TOKEN" },
+      "trust": false
+    }
+  }
+}
+```
+
+Verify with `gemini mcp list` or `/mcp list`.
+
+### Cursor — hosted HTTP
+
+`.cursor/mcp.json` (project) or `~/.cursor/mcp.json` (global):
+
+```json
+{
+  "mcpServers": {
+    "modrinth": {
+      "url": "https://modrinthmcp.vercel.app/mcp",
+      "headers": { "X-Modrinth-Token": "${env:MODRINTH_TOKEN}" }
+    }
+  }
+}
+```
+
+### Any MCP client / raw HTTP
+
+```http
+POST https://modrinthmcp.vercel.app/mcp
+X-Modrinth-Token: YOUR_OWN_MODRINTH_TOKEN
+Content-Type: application/json
+Accept: application/json, text/event-stream
+```
+
+### Troubleshooting
+
+- OAuth/sign-in detection fails → API key → Custom header → `X-Modrinth-Token`,
+  or No sign-in for reads.
+- 401/token required → wrong header name, empty/expired token, or missing scope.
+- Empty tools → URL must end `/mcp`, not `/guide`; remove and re-add.
+- Upload file not found → hosted mode cannot read local files; use local stdio.
+- Gemini error → use `httpUrl`, not `url`.
+
 ## Install
 
 Requires Node.js 18+.
