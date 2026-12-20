@@ -94,10 +94,11 @@ const HEAD = (title, desc) => `<!doctype html>
 const AUTH_HTML = `<h2>Authentication — bring your own token</h2>
 <div class="note"><p><b>READ tools</b> need no token. <b>AUTH and WRITE tools</b> use your own Modrinth personal access token, sent per request. The server never stores or logs it.</p></div>
 <pre>POST ${SITE}/mcp
-X-Modrinth-Token: YOUR_OWN_MODRINTH_TOKEN
+x-api-key: YOUR_OWN_MODRINTH_TOKEN
 Content-Type: application/json
 Accept: application/json, text/event-stream</pre>
-<p>In local stdio mode the token comes from the <code>MODRINTH_TOKEN</code> environment variable. Every WRITE or DELETE also requires <code>confirm=true</code>, and only after the user explicitly approves that exact change. Optional endpoint protection: set <code>MCP_BEARER_TOKEN</code> and send <code>Authorization: Bearer …</code>.</p>
+<p>Accepted token headers, in priority order: <code>X-Modrinth-Token</code> (legacy, only where custom headers are allowed), <code>x-api-key</code> (recommended — Claude-approved), <code>api-key</code>, <code>x-api-token</code>, <code>x-auth-token</code>, and <code>Authorization</code> (raw token or <code>Bearer &lt;token&gt;</code>). Send only one. If optional <code>MCP_BEARER_TOKEN</code> endpoint protection is enabled, send that value in a different supported header from your Modrinth token — for example endpoint auth in <code>Authorization: Bearer …</code> and Modrinth token in <code>x-api-key</code>.</p>
+<p>In local stdio mode the token comes from the <code>MODRINTH_TOKEN</code> environment variable. Every WRITE or DELETE also requires <code>confirm=true</code>, and only after the user explicitly approves that exact change. Optional endpoint protection: set <code>MCP_BEARER_TOKEN</code> and send it in a different supported header from your Modrinth token (for example Authorization Bearer for endpoint + x-api-key for Modrinth).</p>
 <h2>Agent rules</h2><ul>
 <li>Never invent IDs — verify them first with <code>search_projects</code> or <code>get_project</code>.</li>
 <li>Get valid search-facet values from the <code>tags</code> tool.</li>
@@ -108,42 +109,41 @@ Accept: application/json, text/event-stream</pre>
 
 const CONNECT_HTML = `<h2 id="connect">Connect your agent — every client</h2>
 <div class="note"><p><b>Server URL:</b> <code>${SITE}/mcp</code> · <b>Name:</b> <code>Modrinthmcp MCP</code> · <b>Transport:</b> Streamable HTTP · <b>Guide:</b> <a href="${SITE}/guide">${SITE}/guide</a></p>
-<p>READ tools work with <b>No sign-in</b>. For AUTH/WRITE tools, choose <b>API key</b> and send your own Modrinth token in the custom header <code>X-Modrinth-Token</code>. Do not choose OAuth, Authorization Bearer, x-api-key, api-key, x-api-token, or x-auth-token for the Modrinth token — this server reads only <code>X-Modrinth-Token</code> (plus optional endpoint-protection Bearer, explained below).</p></div>
+<p>READ tools work with <b>No sign-in</b>. For AUTH/WRITE tools, choose <b>API key</b> and send your own Modrinth token as the API key using the approved header <code>x-api-key</code>. Claude rejects unapproved custom header names such as <code>X-Modrinth-Token</code> (“This header name isn't approved”), so do not use Custom header in the Claude app. The server also accepts <code>api-key</code>, <code>x-api-token</code>, <code>x-auth-token</code>, <code>Authorization</code> (raw or Bearer), and legacy <code>X-Modrinth-Token</code> from clients that allow custom headers.</p></div>
 <h3>1. Claude app / Claude.ai — Add custom connector</h3>
 <ol>
 <li>Open <b>Settings → Connectors → Add custom connector</b>.</li>
 <li><b>Server URL:</b> <code>${SITE}/mcp</code></li>
 <li><b>Name:</b> <code>Modrinthmcp MCP</code></li>
 <li><b>Sign-in method:</b> choose <b>API key</b>. If Claude says “Couldn't detect the sign-in method”, that is expected — this server does not use OAuth.</li>
-<li>For the API-key header, choose <b>Custom header…</b> (not Authorization: Bearer).</li>
-<li><b>Header name:</b> <code>X-Modrinth-Token</code></li>
-<li><b>Header value:</b> paste only your own Modrinth personal access token, for example <code>mrp_xxxxxxxxxxxxxxxxxxxx</code>. Do not add <code>Bearer</code> before it.</li>
+<li>For <b>Send as</b>, choose <b><code>x-api-key</code></b> from Claude's approved list. Do not choose Custom header — Claude will reject <code>X-Modrinth-Token</code> as not approved.</li>
+<li><b>API key value:</b> paste only your own Modrinth personal access token, for example <code>mrp_xxxxxxxxxxxxxxxxxxxx</code>. Do not add <code>Bearer</code> before it.</li>
 <li>Tap <b>Add</b>, enable the connector in a chat, then test: “Search Modrinth for Sodium.”</li>
 </ol>
 <p><b>Read-only option:</b> choose <b>No sign-in</b> instead of API key. Search/read tools work; AUTH and WRITE tools will ask for a token. Create a token in your Modrinth account settings and give it only the scopes you need.</p>
 <h3>2. Claude Code — hosted HTTP</h3>
 <pre>claude mcp add --transport http modrinth ${SITE}/mcp \
-  --header "X-Modrinth-Token: YOUR_OWN_MODRINTH_TOKEN"</pre>
+  --header "x-api-key: YOUR_OWN_MODRINTH_TOKEN"</pre>
 <p>Read-only: omit the <code>--header</code> line. Verify with <code>claude mcp list</code>, <code>claude mcp get modrinth</code>, or <code>/mcp</code> inside Claude Code. Project JSON (<code>.mcp.json</code>):</p>
 <pre>{
   "mcpServers": {
     "modrinth": {
       "type": "http",
       "url": "${SITE}/mcp",
-      "headers": { "X-Modrinth-Token": "YOUR_OWN_MODRINTH_TOKEN" }
+      "headers": { "x-api-key": "YOUR_OWN_MODRINTH_TOKEN" }
     }
   }
 }</pre>
 <h3>3. Gemini CLI — hosted HTTP</h3>
 <pre>gemini mcp add --transport http --scope user \
-  --header "X-Modrinth-Token: YOUR_OWN_MODRINTH_TOKEN" \
+  --header "x-api-key: YOUR_OWN_MODRINTH_TOKEN" \
   modrinth ${SITE}/mcp</pre>
 <p>Or add this to <code>~/.gemini/settings.json</code> (all projects) or <code>.gemini/settings.json</code> (one project). Gemini uses <code>httpUrl</code> for Streamable HTTP; <code>url</code> means SSE, so do not swap them.</p>
 <pre>{
   "mcpServers": {
     "modrinth": {
       "httpUrl": "${SITE}/mcp",
-      "headers": { "X-Modrinth-Token": "YOUR_OWN_MODRINTH_TOKEN" },
+      "headers": { "x-api-key": "YOUR_OWN_MODRINTH_TOKEN" },
       "trust": false
     }
   }
@@ -155,14 +155,14 @@ const CONNECT_HTML = `<h2 id="connect">Connect your agent — every client</h2>
   "mcpServers": {
     "modrinth": {
       "url": "${SITE}/mcp",
-      "headers": { "X-Modrinth-Token": "${"$"}{env:MODRINTH_TOKEN}" }
+      "headers": { "x-api-key": "${"$"}{env:MODRINTH_TOKEN}" }
     }
   }
 }</pre>
 <h3>5. Any other MCP client / raw HTTP</h3>
 <p>Use Streamable HTTP, URL <code>${SITE}/mcp</code>, and this header when you need AUTH/WRITE tools:</p>
 <pre>POST ${SITE}/mcp
-X-Modrinth-Token: YOUR_OWN_MODRINTH_TOKEN
+x-api-key: YOUR_OWN_MODRINTH_TOKEN
 Content-Type: application/json
 Accept: application/json, text/event-stream</pre>
 <h3>6. Local stdio (Claude Code, Gemini CLI, Claude Desktop, Cursor)</h3>
@@ -187,11 +187,12 @@ npm run build</pre>
 <li>Never commit a real token to GitHub or paste it into a public config. Use the client's secret/API-key field or an environment variable.</li>
 <li>Give the token only needed scopes, for example project/version read or write scopes for uploads/edits.</li>
 <li>Every WRITE/DELETE also requires <code>confirm=true</code> after you explicitly approve that exact change.</li>
-<li>If a self-hosted deployment sets <code>MCP_BEARER_TOKEN</code>, that is separate endpoint protection: also send <code>Authorization: Bearer &lt;MCP_BEARER_TOKEN&gt;</code>. It is not your Modrinth token.</li>
+<li>If a self-hosted deployment sets <code>MCP_BEARER_TOKEN</code>, that is separate endpoint protection: send it in a different supported header from your Modrinth token — for example <code>Authorization: Bearer &lt;MCP_BEARER_TOKEN&gt;</code> plus Modrinth token in <code>x-api-key</code>. It is not your Modrinth token.</li>
 </ul>
 <h3>Troubleshooting</h3>
 <ul>
-<li><b>Couldn't detect sign-in / OAuth failed:</b> choose API key → Custom header → <code>X-Modrinth-Token</code>, or No sign-in for reads.</li>
+<li><b>Couldn't detect sign-in / OAuth failed:</b> choose API key → Send as <code>x-api-key</code>, or No sign-in for reads.</li>
+<li><b>“This header name isn't approved”:</b> you used Custom header with <code>X-Modrinth-Token</code>. Go back and choose approved <code>x-api-key</code> instead; the server treats it as your Modrinth token.</li>
 <li><b>401 / token required:</b> header name is wrong, token is empty/expired, or token lacks the needed scope.</li>
 <li><b>Tools list empty:</b> URL must end in <code>/mcp</code>, not <code>/guide</code>; remove and re-add the connector.</li>
 <li><b>Upload cannot find file:</b> hosted mode cannot read your local jar; use local stdio mode.</li>
@@ -264,15 +265,15 @@ const llms = `# modrinth-mcp — Agent Tools Guide (by Its2Pawan)
 
 Live guide: ${SITE}/guide
 MCP endpoint: POST ${SITE}/mcp (also /api/mcp). Public READ tools (${counts.READ}) need no token.
-AUTH (${counts.AUTH}) and WRITE (${counts.WRITE}) tools: send your own Modrinth token per-request in the \`X-Modrinth-Token: <token>\` header (never stored or logged), or set MODRINTH_TOKEN for local stdio.
+AUTH (${counts.AUTH}) and WRITE (${counts.WRITE}) tools: send your own Modrinth token per-request in the \`x-api-key: <token>\` header (also accepted: api-key, x-api-token, x-auth-token, Authorization raw/Bearer, legacy X-Modrinth-Token; never stored or logged), or set MODRINTH_TOKEN for local stdio.
 Every WRITE/DELETE also needs confirm=true, only after explicit user approval of that exact change. Never invent IDs; search/get first. Rate limit about 300/min per IP.
 File-upload tools read local paths and work in local stdio mode; the hosted endpoint supports reads and metadata edits.
 
 ## Connect
-- Claude app custom connector: Server URL ${SITE}/mcp, Name Modrinthmcp MCP, Sign-in method API key, Custom header name X-Modrinth-Token, value = user's own Modrinth token only (no Bearer prefix). No sign-in = READ tools only. Do not use OAuth/Bearer/x-api-key for Modrinth token.
-- Claude Code hosted: claude mcp add --transport http modrinth ${SITE}/mcp --header "X-Modrinth-Token: YOUR_OWN_MODRINTH_TOKEN"
-- Gemini CLI hosted: gemini mcp add --transport http --scope user --header "X-Modrinth-Token: YOUR_OWN_MODRINTH_TOKEN" modrinth ${SITE}/mcp ; settings.json uses httpUrl (not url) + headers + trust:false.
-- Cursor: .cursor/mcp.json or ~/.cursor/mcp.json with url ${SITE}/mcp and headers X-Modrinth-Token.
+- Claude app custom connector: Server URL ${SITE}/mcp, Name Modrinthmcp MCP, Sign-in method API key, Send as x-api-key (Claude-approved; Custom header X-Modrinth-Token is rejected as not approved), value = user's own Modrinth token only (no Bearer prefix). No sign-in = READ tools only.
+- Claude Code hosted: claude mcp add --transport http modrinth ${SITE}/mcp --header "x-api-key: YOUR_OWN_MODRINTH_TOKEN"
+- Gemini CLI hosted: gemini mcp add --transport http --scope user --header "x-api-key: YOUR_OWN_MODRINTH_TOKEN" modrinth ${SITE}/mcp ; settings.json uses httpUrl (not url) + headers + trust:false.
+- Cursor: .cursor/mcp.json or ~/.cursor/mcp.json with url ${SITE}/mcp and headers x-api-key.
 - Local stdio: node dist/index.js with env MODRINTH_TOKEN; required for local file uploads.
 - Verify: ask agent to search Modrinth for Sodium; check tools list contains 69 tools.
 

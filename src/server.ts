@@ -208,7 +208,9 @@ server.registerTool("delete_notification", { title: "Delete notification", descr
 
 // ---- Full Modrinth API v2 coverage: every remaining operation ----
 // Reads are public unless marked AUTH (token required).
-// Every WRITE/DELETE needs per-request X-Modrinth-Token (or MODRINTH_TOKEN env) + confirm=true.
+// Every WRITE/DELETE needs a per-request Modrinth token (x-api-key recommended;
+// api-key/x-api-token/x-auth-token/Authorization/X-Modrinth-Token also accepted,
+// or MODRINTH_TOKEN env for local stdio) + confirm=true.
 const enc = encodeURIComponent;
 const idsJson = (ids: string[]) => JSON.stringify(ids);
 function read(name: string, title: string, description: string, schema: Record<string, z.ZodTypeAny>, fn: (a: any) => Promise<unknown>) {

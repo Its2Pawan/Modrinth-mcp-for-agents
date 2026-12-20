@@ -137,7 +137,9 @@ export function createServer() {
     server.registerTool("delete_notification", { title: "Delete notification", description: "WRITE. Delete/mark-read own notification by ID.", inputSchema: { id: z.string().describe("Notification ID"), confirm } }, async ({ id, confirm }) => toolResult(async () => { requireWrite(confirm); return api.deleteNotification(id); }));
     // ---- Full Modrinth API v2 coverage: every remaining operation ----
     // Reads are public unless marked AUTH (token required).
-    // Every WRITE/DELETE needs per-request X-Modrinth-Token (or MODRINTH_TOKEN env) + confirm=true.
+    // Every WRITE/DELETE needs a per-request Modrinth token (x-api-key recommended;
+    // api-key/x-api-token/x-auth-token/Authorization/X-Modrinth-Token also accepted,
+    // or MODRINTH_TOKEN env for local stdio) + confirm=true.
     const enc = encodeURIComponent;
     const idsJson = (ids) => JSON.stringify(ids);
     function read(name, title, description, schema, fn) {

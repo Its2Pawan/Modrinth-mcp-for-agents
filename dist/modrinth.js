@@ -9,6 +9,60 @@ import { AsyncLocalStorage } from "node:async_hooks";
 const tokenCtx = new AsyncLocalStorage();
 export const runWithModrinthToken = (token, fn) => token ? tokenCtx.run(token, fn) : fn();
 export const currentToken = () => tokenCtx.getStore() || process.env.MODRINTH_TOKEN;
+/**
+ * Headers that may carry the user's own Modrinth token on hosted HTTP.
+ * `x-api-key` is first among the Claude-approved options because Claude's
+ * custom-connector UI rejects unapproved custom names such as
+ * `X-Modrinth-Token`. The legacy custom name stays supported for clients
+ * that allow it. `Authorization` may be raw or `Bearer <token>`.
+ */
+export const MODRINTH_TOKEN_HEADERS = [
+    "x-modrinth-token",
+    "x-api-key",
+    "api-key",
+    "x-api-token",
+    "x-auth-token",
+    "authorization",
+];
+export function normalizeTokenValue(value) {
+    const raw = Array.isArray(value) ? value[0] : value;
+    if (!raw)
+        return undefined;
+    const token = raw.trim().replace(/^Bearer\s+/i, "").trim();
+    return token || undefined;
+}
+/** First non-empty Modrinth token from supported headers (never logged/stored). */
+export function extractModrinthToken(headers, excludeHeader) {
+    const lower = {};
+    for (const [name, value] of Object.entries(headers || {}))
+        lower[name.toLowerCase()] = value;
+    for (const name of MODRINTH_TOKEN_HEADERS) {
+        if (name === excludeHeader?.toLowerCase())
+            continue;
+        const token = normalizeTokenValue(lower[name]);
+        if (token)
+            return token;
+    }
+    return undefined;
+}
+/**
+ * If optional endpoint protection is enabled, find which supported header
+ * carries MCP_BEARER_TOKEN so that value is not mistaken for a Modrinth token.
+ * This lets a client send endpoint auth in Authorization and the Modrinth
+ * token in x-api-key (or the reverse pair).
+ */
+export function findEndpointBearerHeader(headers, endpointBearer) {
+    if (!endpointBearer)
+        return undefined;
+    const lower = {};
+    for (const [name, value] of Object.entries(headers || {}))
+        lower[name.toLowerCase()] = value;
+    for (const name of MODRINTH_TOKEN_HEADERS) {
+        if (normalizeTokenValue(lower[name]) === endpointBearer)
+            return name;
+    }
+    return undefined;
+}
 const API_BASE = process.env.MODRINTH_API_BASE ?? "https://api.modrinth.com/v2";
 const USER_AGENT = process.env.MODRINTH_USER_AGENT ?? "Its2Pawan/modrinth-mcp/1.3.0";
 export class ModrinthError extends Error {
@@ -69,11 +123,11 @@ export async function modrinthGet(path, params = {}) {
 }
 export function requireAuth() {
     if (!currentToken())
-        throw new ModrinthError(401, "Auth required: send your own token per-request in X-Modrinth-Token header, or set MODRINTH_TOKEN env.");
+        throw new ModrinthError(401, "Auth required: send your own token per-request in x-api-key header (also accepted: api-key, x-api-token, x-auth-token, Authorization, X-Modrinth-Token), or set MODRINTH_TOKEN env.");
 }
 export function requireWrite(confirm) {
     if (!currentToken())
-        throw new ModrinthError(401, "Write blocked: no Modrinth token. Send your own token per-request in X-Modrinth-Token header, or set MODRINTH_TOKEN env.");
+        throw new ModrinthError(401, "Write blocked: no Modrinth token. Send your own token per-request in x-api-key header (also accepted: api-key, x-api-token, x-auth-token, Authorization, X-Modrinth-Token), or set MODRINTH_TOKEN env.");
     if (confirm !== true)
         throw new ModrinthError(400, "Write blocked: pass confirm=true only after the user explicitly approves this exact change.");
 }
