@@ -1,5 +1,5 @@
 Claude app custom connector
-Server URL: https://modrinthmcp.vercel.app/mcp
+Server URL: https://modrinth-mcp-for-agents.vercel.app/mcp
 Name: Modrinthmcp MCP
 Sign-in method: API key
 Send as: x-api-key

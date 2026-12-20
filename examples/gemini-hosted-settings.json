@@ -1,7 +1,7 @@
 {
   "mcpServers": {
     "modrinth": {
-      "httpUrl": "https://modrinthmcp.vercel.app/mcp",
+      "httpUrl": "https://modrinth-mcp-for-agents.vercel.app/mcp",
       "headers": {
         "x-api-key": "YOUR_OWN_MODRINTH_TOKEN"
       },

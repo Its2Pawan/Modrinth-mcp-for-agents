@@ -44,10 +44,10 @@ needs a token (per-request `x-api-key` header (approved headers below) or `MODRI
 
 ## Connect — every client (hosted demo)
 
-- **Server URL:** `https://modrinthmcp.vercel.app/mcp`
+- **Server URL:** `https://modrinth-mcp-for-agents.vercel.app/mcp`
 - **Name:** `Modrinthmcp MCP`
 - **Transport:** Streamable HTTP
-- **Guide:** https://modrinthmcp.vercel.app/guide
+- **Guide:** https://modrinth-mcp-for-agents.vercel.app/guide
 
 READ tools work with **No sign-in**. For AUTH/WRITE tools, choose **API key**
 and send your own Modrinth token using Claude's approved `x-api-key`
@@ -60,7 +60,7 @@ Claude app. The server also accepts `api-key`, `x-api-token`,
 ### Claude app / Claude.ai — Add custom connector
 
 1. Open **Settings → Connectors → Add custom connector**.
-2. **Server URL:** `https://modrinthmcp.vercel.app/mcp`
+2. **Server URL:** `https://modrinth-mcp-for-agents.vercel.app/mcp`
 3. **Name:** `Modrinthmcp MCP`
 4. **Sign-in method:** **API key**. “Couldn't detect the sign-in method” is
    expected because this server does not use OAuth.
@@ -74,7 +74,7 @@ Read-only option: choose **No sign-in**; AUTH/WRITE tools will require a token.
 ### Claude Code — hosted HTTP
 
 ```bash
-claude mcp add --transport http modrinth https://modrinthmcp.vercel.app/mcp \
+claude mcp add --transport http modrinth https://modrinth-mcp-for-agents.vercel.app/mcp \
   --header "x-api-key: YOUR_OWN_MODRINTH_TOKEN"
 ```
 
@@ -85,7 +85,7 @@ Verify with `claude mcp list`, `claude mcp get modrinth`, or `/mcp`.
 ```bash
 gemini mcp add --transport http --scope user \
   --header "x-api-key: YOUR_OWN_MODRINTH_TOKEN" \
-  modrinth https://modrinthmcp.vercel.app/mcp
+  modrinth https://modrinth-mcp-for-agents.vercel.app/mcp
 ```
 
 Or `~/.gemini/settings.json` — Gemini uses `httpUrl` for Streamable HTTP
@@ -95,7 +95,7 @@ Or `~/.gemini/settings.json` — Gemini uses `httpUrl` for Streamable HTTP
 {
   "mcpServers": {
     "modrinth": {
-      "httpUrl": "https://modrinthmcp.vercel.app/mcp",
+      "httpUrl": "https://modrinth-mcp-for-agents.vercel.app/mcp",
       "headers": { "x-api-key": "YOUR_OWN_MODRINTH_TOKEN" },
       "trust": false
     }
@@ -113,7 +113,7 @@ Verify with `gemini mcp list` or `/mcp list`.
 {
   "mcpServers": {
     "modrinth": {
-      "url": "https://modrinthmcp.vercel.app/mcp",
+      "url": "https://modrinth-mcp-for-agents.vercel.app/mcp",
       "headers": { "x-api-key": "${env:MODRINTH_TOKEN}" }
     }
   }
@@ -123,7 +123,7 @@ Verify with `gemini mcp list` or `/mcp list`.
 ### Any MCP client / raw HTTP
 
 ```http
-POST https://modrinthmcp.vercel.app/mcp
+POST https://modrinth-mcp-for-agents.vercel.app/mcp
 x-api-key: YOUR_OWN_MODRINTH_TOKEN
 Content-Type: application/json
 Accept: application/json, text/event-stream
@@ -259,7 +259,7 @@ explicitly approves that exact change). Token scopes must match the action
 
 ## Vercel hosting (HTTP MCP)
 
-Live demo: **https://modrinthmcp.vercel.app/guide** — endpoint is `POST https://modrinthmcp.vercel.app/mcp`
+Live demo: **https://modrinth-mcp-for-agents.vercel.app/guide** — endpoint is `POST https://modrinth-mcp-for-agents.vercel.app/mcp`
 (also `/api/mcp`). To self-host, deploy this folder on Vercel; `vercel.json` builds automatically.
 
 ```bash
@@ -295,7 +295,7 @@ Optional env vars (Vercel → Project → Settings → Environment Variables):
 Client config example (Claude Code):
 
 ```bash
-claude mcp add --transport http modrinth https://modrinthmcp.vercel.app/mcp \
+claude mcp add --transport http modrinth https://modrinth-mcp-for-agents.vercel.app/mcp \
   --header "x-api-key: mrp_xxxx" \
   --header "Authorization: Bearer <MCP_BEARER_TOKEN>"
 ```

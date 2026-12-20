@@ -12,7 +12,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const SITE = "https://modrinthmcp.vercel.app";
+const SITE = "https://modrinth-mcp-for-agents.vercel.app";
 const prev = JSON.parse(readFileSync(path.join(root, "public/tools.json"), "utf8"));
 const prevByName = new Map(prev.tools.map((t) => [t.name, t]));
 const CATS = ["Projects", "Versions", "Version files", "Users", "Notifications", "Threads & reports", "Teams", "Tags & misc"];
