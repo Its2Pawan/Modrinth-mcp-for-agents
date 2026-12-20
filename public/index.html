@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>modrinth-mcp — Modrinth MCP server by Its2Pawan</title><meta name="description" content="All 77 Modrinth API operations as 69 MCP tools for Claude Code, Gemini CLI and any MCP agent."><style>*{box-sizing:border-box}body{margin:0;background:#0a0f0d;color:#e8f5ec;font:16px/1.6 system-ui,sans-serif}a{color:#1bd96a}header{position:sticky;top:0;background:#0a0f0dee;backdrop-filter:blur(8px);border-bottom:1px solid #1e2b23;padding:14px 24px;display:flex;gap:20px;align-items:center;z-index:5}header b{font-size:20px}header nav{margin-left:auto;display:flex;gap:16px}.wrap{max-width:1080px;margin:auto;padding:32px 20px 80px}.hero{padding:56px 0 24px}.hero h1{font-size:clamp(36px,6vw,64px);line-height:1.05;margin:0 0 16px}.hero h1 span{color:#1bd96a}.sub{color:#a9bdb0;font-size:19px;max-width:760px}.btns{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0}.btn{background:#1bd96a;color:#04150a;font-weight:700;padding:12px 20px;border-radius:10px;text-decoration:none}.btn.ghost{background:transparent;color:#e8f5ec;border:1px solid #2c3d33}.stats{display:flex;gap:12px;flex-wrap:wrap}.stat{border:1px solid #223129;border-radius:14px;padding:16px 20px;background:#101713}.stat b{font-size:28px;color:#1bd96a;display:block}pre{background:#060a08;border:1px solid #1e2b23;border-radius:12px;padding:16px;overflow:auto;font-size:13.5px}code{color:#7ee8a8}.tool{border:1px solid #223129;background:#101713;border-radius:16px;padding:20px;margin:14px 0}.thead{display:flex;justify-content:space-between;gap:12px;align-items:center}.thead h3{margin:0;font-size:19px;word-break:break-all}.badge{font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px}.read{background:#123524;color:#1bd96a}.auth{background:#3a2f10;color:#ffd34d}.write{background:#3d1620;color:#ff7a93}.title{color:#a9bdb0;margin:4px 0}.tool ul{margin:6px 0;padding-left:20px;color:#cfe0d4}.tool em{color:#8aa392;font-style:normal}.codehead{display:flex;justify-content:space-between;align-items:center;margin-top:14px;color:#8aa392;font-size:13px}.copy{background:#1b2a20;color:#e8f5ec;border:1px solid #2c3d33;border-radius:8px;padding:5px 12px;cursor:pointer}input,select{background:#101713;color:#e8f5ec;border:1px solid #2c3d33;border-radius:10px;padding:12px 14px;font-size:16px}.filters{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}.filters input{flex:1;min-width:220px}.catnav{display:flex;gap:8px;flex-wrap:wrap}.catnav a{border:1px solid #2c3d33;padding:6px 12px;border-radius:99px;text-decoration:none;color:#cfe0d4;font-size:14px}h2 span{color:#1bd96a}.note{border-left:4px solid #1bd96a;background:#101713;padding:14px 18px;border-radius:0 12px 12px 0}footer{color:#8aa392;border-top:1px solid #1e2b23;padding:24px;text-align:center}</style></head><body><header><b>modrinth-mcp</b><span>by Its2Pawan</span><nav><a href="/">Home</a><a href="/guide">Tools Guide</a><a href="/tools.json">tools.json</a><a href="/llms.txt">llms.txt</a></nav></header>
+<main class="wrap"><section class="hero"><h1>Modrinth, full power<br><span>for your AI agent.</span></h1>
+<p class="sub">All <b>77 Modrinth API v2 operations</b> as <b>69 MCP tools</b> — search, download info, hash lookup, upload, edit, teams, notifications, reports. Claude Code, Gemini CLI, Muse, any MCP client.</p>
+<div class="btns"><a class="btn" href="/guide">Tools Guide — all 69 tools</a><a class="btn ghost" href="/llms.txt">Agent guide (llms.txt)</a><a class="btn ghost" href="/tools.json">tools.json</a></div>
+<div class="stats"><div class="stat"><b>69</b>tools</div><div class="stat"><b>77/77</b>API operations</div><div class="stat"><b>POST /mcp</b>hosted endpoint</div><div class="stat"><b>0</b>token stored</div></div></section>
+<h2>Connect your agent</h2>
+<h3>Hosted (Vercel) — HTTP MCP</h3>
+<pre>{
+  "mcpServers": {
+    "modrinth": {
+      "type": "http",
+      "url": "https://YOUR-DEPLOYMENT.vercel.app/mcp",
+      "headers": { "X-Modrinth-Token": "USER_OWN_TOKEN" }
+    }
+  }
+}</pre>
+<h3>Claude Code (local stdio)</h3>
+<pre>claude mcp add modrinth -- node /absolute/path/to/modrinth-mcp/dist/index.js</pre>
+<h3>Gemini CLI / Claude Desktop (local stdio)</h3>
+<pre>{
+  "mcpServers": {
+    "modrinth": {
+      "command": "node",
+      "args": ["/absolute/path/to/modrinth-mcp/dist/index.js"],
+      "env": { "MODRINTH_TOKEN": "" }
+    }
+  }
+}</pre><h2>Auth — user apna token khud deta hai</h2>
+<div class="note"><p><b>READ tools:</b> no token needed. <b>AUTH + WRITE tools:</b> user sends their own Modrinth personal access token per-request. Server never stores or logs it.</p></div>
+<pre>POST /mcp
+X-Modrinth-Token: &lt;user's own Modrinth token&gt;
+Content-Type: application/json
+Accept: application/json, text/event-stream</pre>
+<p>Local stdio mode me token <code>MODRINTH_TOKEN</code> env se aata hai. Har WRITE/DELETE par <code>confirm=true</code> bhi mandatory hai — sirf tab, jab user ne us exact change ko explicitly approve kiya ho. Optional endpoint protection: <code>MCP_BEARER_TOKEN</code> env + <code>Authorization: Bearer …</code> header.</p>
+<h2>Agent rules</h2><ul>
+<li>IDs invent mat karo — pehle <code>search_projects</code> / <code>get_project</code> se verify karo.</li>
+<li>Search facets ke valid values <code>tags</code> tool se lo.</li>
+<li>Jar identify/update-check ke liye hash tools use karo.</li>
+<li>Delete/payout/ownership-transfer jaise irreversible actions par user se dobara confirm lo.</li>
+<li>File upload tools (jar/icon/gallery) local file path padhte hain — ye local stdio mode me chalte hain; Vercel hosted par reads + metadata edits chalte hain.</li>
+<li>Rate limit lagbhag 300 requests/minute per IP hai.</li></ul>
+<h2>Tool categories</h2><div class="catnav"><a href="/guide#projects">Projects (18)</a><a href="/guide#versions">Versions (9)</a><a href="/guide#version-files">Version files (5)</a><a href="/guide#users">Users (10)</a><a href="/guide#notifications">Notifications (7)</a><a href="/guide#threads-reports">Threads &amp; reports (9)</a><a href="/guide#teams">Teams (7)</a><a href="/guide#tags-misc">Tags &amp; misc (4)</a></div>
+<p>Har tool ka full description, parameters aur copy-ready example <a href="/guide">Tools Guide</a> me hai. Agents ke liye machine-readable version: <a href="/llms.txt">/llms.txt</a> aur <a href="/tools.json">/tools.json</a>.</p>
+</main><footer>modrinth-mcp v1.3.0 by Its2Pawan · Modrinth API docs: <a href="https://docs.modrinth.com/api/">docs.modrinth.com/api</a></footer><script>document.querySelectorAll('.copy').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.closest('.tool').querySelector('pre').innerText);b.textContent='Copied!';setTimeout(()=>b.textContent='Copy',1200)});
+const q=document.getElementById('q'),k=document.getElementById('kind');
+function filt(){const s=q.value.toLowerCase();document.querySelectorAll('.tool').forEach(t=>{t.style.display=(t.innerText.toLowerCase().includes(s)&&(!k.value||t.dataset.kind===k.value))?'':'none'});
+document.querySelectorAll('.cat').forEach(c=>{c.style.display=[...c.querySelectorAll('.tool')].some(t=>t.style.display!=='none')?'':'none'})}
+if(q){q.oninput=filt;k.onchange=filt}</script></body></html>

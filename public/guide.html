@@ -1,0 +1,892 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tools Guide — modrinth-mcp (69 tools)</title><meta name="description" content="Every modrinth-mcp tool with parameters, auth level and copy-ready example for AI agents."><style>*{box-sizing:border-box}body{margin:0;background:#0a0f0d;color:#e8f5ec;font:16px/1.6 system-ui,sans-serif}a{color:#1bd96a}header{position:sticky;top:0;background:#0a0f0dee;backdrop-filter:blur(8px);border-bottom:1px solid #1e2b23;padding:14px 24px;display:flex;gap:20px;align-items:center;z-index:5}header b{font-size:20px}header nav{margin-left:auto;display:flex;gap:16px}.wrap{max-width:1080px;margin:auto;padding:32px 20px 80px}.hero{padding:56px 0 24px}.hero h1{font-size:clamp(36px,6vw,64px);line-height:1.05;margin:0 0 16px}.hero h1 span{color:#1bd96a}.sub{color:#a9bdb0;font-size:19px;max-width:760px}.btns{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0}.btn{background:#1bd96a;color:#04150a;font-weight:700;padding:12px 20px;border-radius:10px;text-decoration:none}.btn.ghost{background:transparent;color:#e8f5ec;border:1px solid #2c3d33}.stats{display:flex;gap:12px;flex-wrap:wrap}.stat{border:1px solid #223129;border-radius:14px;padding:16px 20px;background:#101713}.stat b{font-size:28px;color:#1bd96a;display:block}pre{background:#060a08;border:1px solid #1e2b23;border-radius:12px;padding:16px;overflow:auto;font-size:13.5px}code{color:#7ee8a8}.tool{border:1px solid #223129;background:#101713;border-radius:16px;padding:20px;margin:14px 0}.thead{display:flex;justify-content:space-between;gap:12px;align-items:center}.thead h3{margin:0;font-size:19px;word-break:break-all}.badge{font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px}.read{background:#123524;color:#1bd96a}.auth{background:#3a2f10;color:#ffd34d}.write{background:#3d1620;color:#ff7a93}.title{color:#a9bdb0;margin:4px 0}.tool ul{margin:6px 0;padding-left:20px;color:#cfe0d4}.tool em{color:#8aa392;font-style:normal}.codehead{display:flex;justify-content:space-between;align-items:center;margin-top:14px;color:#8aa392;font-size:13px}.copy{background:#1b2a20;color:#e8f5ec;border:1px solid #2c3d33;border-radius:8px;padding:5px 12px;cursor:pointer}input,select{background:#101713;color:#e8f5ec;border:1px solid #2c3d33;border-radius:10px;padding:12px 14px;font-size:16px}.filters{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}.filters input{flex:1;min-width:220px}.catnav{display:flex;gap:8px;flex-wrap:wrap}.catnav a{border:1px solid #2c3d33;padding:6px 12px;border-radius:99px;text-decoration:none;color:#cfe0d4;font-size:14px}h2 span{color:#1bd96a}.note{border-left:4px solid #1bd96a;background:#101713;padding:14px 18px;border-radius:0 12px 12px 0}footer{color:#8aa392;border-top:1px solid #1e2b23;padding:24px;text-align:center}</style></head><body><header><b>modrinth-mcp</b><span>by Its2Pawan</span><nav><a href="/">Home</a><a href="/guide">Tools Guide</a><a href="/tools.json">tools.json</a><a href="/llms.txt">llms.txt</a></nav></header>
+<main class="wrap"><section class="hero"><h1>Tools Guide</h1>
+<p class="sub">All 69 tools · 77/77 Modrinth API operations. <span class="badge read">READ</span> no token · <span class="badge auth">AUTH</span> user token · <span class="badge write">WRITE</span> user token + confirm=true.</p></section>
+<h2>Auth — user apna token khud deta hai</h2>
+<div class="note"><p><b>READ tools:</b> no token needed. <b>AUTH + WRITE tools:</b> user sends their own Modrinth personal access token per-request. Server never stores or logs it.</p></div>
+<pre>POST /mcp
+X-Modrinth-Token: &lt;user's own Modrinth token&gt;
+Content-Type: application/json
+Accept: application/json, text/event-stream</pre>
+<p>Local stdio mode me token <code>MODRINTH_TOKEN</code> env se aata hai. Har WRITE/DELETE par <code>confirm=true</code> bhi mandatory hai — sirf tab, jab user ne us exact change ko explicitly approve kiya ho. Optional endpoint protection: <code>MCP_BEARER_TOKEN</code> env + <code>Authorization: Bearer …</code> header.</p>
+<h2>Agent rules</h2><ul>
+<li>IDs invent mat karo — pehle <code>search_projects</code> / <code>get_project</code> se verify karo.</li>
+<li>Search facets ke valid values <code>tags</code> tool se lo.</li>
+<li>Jar identify/update-check ke liye hash tools use karo.</li>
+<li>Delete/payout/ownership-transfer jaise irreversible actions par user se dobara confirm lo.</li>
+<li>File upload tools (jar/icon/gallery) local file path padhte hain — ye local stdio mode me chalte hain; Vercel hosted par reads + metadata edits chalte hain.</li>
+<li>Rate limit lagbhag 300 requests/minute per IP hai.</li></ul><h2>Connect your agent</h2>
+<h3>Hosted (Vercel) — HTTP MCP</h3>
+<pre>{
+  "mcpServers": {
+    "modrinth": {
+      "type": "http",
+      "url": "https://YOUR-DEPLOYMENT.vercel.app/mcp",
+      "headers": { "X-Modrinth-Token": "USER_OWN_TOKEN" }
+    }
+  }
+}</pre>
+<h3>Claude Code (local stdio)</h3>
+<pre>claude mcp add modrinth -- node /absolute/path/to/modrinth-mcp/dist/index.js</pre>
+<h3>Gemini CLI / Claude Desktop (local stdio)</h3>
+<pre>{
+  "mcpServers": {
+    "modrinth": {
+      "command": "node",
+      "args": ["/absolute/path/to/modrinth-mcp/dist/index.js"],
+      "env": { "MODRINTH_TOKEN": "" }
+    }
+  }
+}</pre>
+<div class="filters"><input id="q" type="search" placeholder="Search tools… e.g. upload, hash, team"><select id="kind"><option value="">All types</option><option>READ</option><option>AUTH</option><option>WRITE</option></select></div>
+<div class="catnav"><a href="#projects">Projects (18)</a><a href="#versions">Versions (9)</a><a href="#version-files">Version files (5)</a><a href="#users">Users (10)</a><a href="#notifications">Notifications (7)</a><a href="#threads-reports">Threads &amp; reports (9)</a><a href="#teams">Teams (7)</a><a href="#tags-misc">Tags &amp; misc (4)</a></div>
+<section class="cat" id="projects"><h2>Projects <span>18</span></h2><article class="tool" data-name="search_projects" data-kind="READ" data-cat="Projects">
+  <div class="thead"><h3><code>search_projects</code></h3><span class="badge read">READ</span></div>
+  <p class="title">Search Modrinth projects</p><p>Search Modrinth projects (mods, modpacks, resource packs, shaders, plugins, datapacks). Facets filter results, e.g. [[&quot;project_type:mod&quot;],[&quot;categories:fabric&quot;],[&quot;versions:1.21.1&quot;]]. Facet groups are ANDed, values inside a group are ORed.</p>
+  <h4>Parameters</h4><ul><li><code>query</code> <em>string · optional</em> — Search text, e.g. &#x27;sodium&#x27;</li><li><code>facets</code> <em>array · optional</em> — Facet groups, e.g. [[&quot;project_type:mod&quot;],[&quot;categories:fabric&quot;],[&quot;versions:1.21.1&quot;],[&quot;license:mit&quot;]]</li><li><code>index</code> <em>string · optional</em> — Sort order (default relevance) · one of: relevance, downloads, follows, newest, updated</li><li><code>offset</code> <em>integer · optional</em> — Pagination offset</li><li><code>limit</code> <em>integer · optional</em> — Results per page, max 100 (default 10)</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;search_projects&quot;,
+  &quot;arguments&quot;: {
+    &quot;query&quot;: &quot;sodium&quot;,
+    &quot;facets&quot;: [
+      [
+        &quot;project_type:mod&quot;
+      ],
+      [
+        &quot;categories:fabric&quot;
+      ],
+      [
+        &quot;versions:1.21.1&quot;
+      ]
+    ],
+    &quot;index&quot;: &quot;downloads&quot;,
+    &quot;limit&quot;: 10
+  }
+}</pre></article><article class="tool" data-name="get_project" data-kind="READ" data-cat="Projects">
+  <div class="thead"><h3><code>get_project</code></h3><span class="badge read">READ</span></div>
+  <p class="title">Get Modrinth project</p><p>Get full details of one Modrinth project by its ID (8-char) or slug, e.g. &#x27;sodium&#x27; or &#x27;AANobbMI&#x27;.</p>
+  <h4>Parameters</h4><ul><li><code>id_or_slug</code> <em>string · required</em> — Project ID or slug</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;get_project&quot;,
+  &quot;arguments&quot;: {
+    &quot;id_or_slug&quot;: &quot;sodium&quot;
+  }
+}</pre></article><article class="tool" data-name="get_projects" data-kind="READ" data-cat="Projects">
+  <div class="thead"><h3><code>get_projects</code></h3><span class="badge read">READ</span></div>
+  <p class="title">Get multiple projects</p><p>Get many projects by IDs/slugs at once.</p>
+  <h4>Parameters</h4><ul><li><code>ids</code> <em>array · required</em></li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;get_projects&quot;,
+  &quot;arguments&quot;: {
+    &quot;ids&quot;: [
+      &quot;sodium&quot;,
+      &quot;lithium&quot;
+    ]
+  }
+}</pre></article><article class="tool" data-name="get_project_dependencies" data-kind="READ" data-cat="Projects">
+  <div class="thead"><h3><code>get_project_dependencies</code></h3><span class="badge read">READ</span></div>
+  <p class="title">Project dependencies</p><p>All dependencies of a project (projects + versions).</p>
+  <h4>Parameters</h4><ul><li><code>id_or_slug</code> <em>string · required</em> — Project ID or slug</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;get_project_dependencies&quot;,
+  &quot;arguments&quot;: {
+    &quot;id_or_slug&quot;: &quot;sodium&quot;
+  }
+}</pre></article><article class="tool" data-name="check_project" data-kind="READ" data-cat="Projects">
+  <div class="thead"><h3><code>check_project</code></h3><span class="badge read">READ</span></div>
+  <p class="title">Check project validity</p><p>Check if a project ID/slug exists and is valid.</p>
+  <h4>Parameters</h4><ul><li><code>id_or_slug</code> <em>string · required</em> — Project ID or slug</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;check_project&quot;,
+  &quot;arguments&quot;: {
+    &quot;id_or_slug&quot;: &quot;sodium&quot;
+  }
+}</pre></article><article class="tool" data-name="random_projects" data-kind="READ" data-cat="Projects">
+  <div class="thead"><h3><code>random_projects</code></h3><span class="badge read">READ</span></div>
+  <p class="title">Random projects</p><p>Get random projects.</p>
+  <h4>Parameters</h4><ul><li><code>count</code> <em>integer · optional</em></li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;random_projects&quot;,
+  &quot;arguments&quot;: {
+    &quot;count&quot;: 5
+  }
+}</pre></article><article class="tool" data-name="get_project_team" data-kind="READ" data-cat="Projects">
+  <div class="thead"><h3><code>get_project_team</code></h3><span class="badge read">READ</span></div>
+  <p class="title">Project team members</p><p>Members of a project&#x27;s team.</p>
+  <h4>Parameters</h4><ul><li><code>id_or_slug</code> <em>string · required</em> — Project ID or slug</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;get_project_team&quot;,
+  &quot;arguments&quot;: {
+    &quot;id_or_slug&quot;: &quot;sodium&quot;
+  }
+}</pre></article><article class="tool" data-name="create_project" data-kind="WRITE" data-cat="Projects">
+  <div class="thead"><h3><code>create_project</code></h3><span class="badge write">WRITE</span></div>
+  <p class="title">Create Modrinth project</p><p>WRITE. Create own project. data needs slug,title,description,body,categories,client_side,server_side,project_type,license_id etc. Optional local icon_path.</p>
+  <h4>Parameters</h4><ul><li><code>data</code> <em>object · required</em> — Modrinth API data object; see docs.modrinth.com/api</li><li><code>icon_path</code> <em>string · optional</em></li><li><code>confirm</code> <em>boolean · required</em> — Must be true only after user explicitly approves this exact write</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;create_project&quot;,
+  &quot;arguments&quot;: {
+    &quot;data&quot;: {
+      &quot;slug&quot;: &quot;my-mod&quot;,
+      &quot;title&quot;: &quot;My Mod&quot;,
+      &quot;description&quot;: &quot;Short summary&quot;,
+      &quot;body&quot;: &quot;# My Mod&quot;,
+      &quot;categories&quot;: [
+        &quot;utility&quot;
+      ],
+      &quot;client_side&quot;: &quot;required&quot;,
+      &quot;server_side&quot;: &quot;optional&quot;,
+      &quot;project_type&quot;: &quot;mod&quot;,
+      &quot;license_id&quot;: &quot;MIT&quot;
+    },
+    &quot;confirm&quot;: true
+  }
+}</pre></article><article class="tool" data-name="modify_project" data-kind="WRITE" data-cat="Projects">
+  <div class="thead"><h3><code>modify_project</code></h3><span class="badge write">WRITE</span></div>
+  <p class="title">Modify Modrinth project</p><p>WRITE. Edit own project fields (title, description, body, categories, license, links, requested_status...).</p>
+  <h4>Parameters</h4><ul><li><code>id_or_slug</code> <em>string · required</em></li><li><code>data</code> <em>object · required</em> — Modrinth API data object; see docs.modrinth.com/api</li><li><code>confirm</code> <em>boolean · required</em> — Must be true only after user explicitly approves this exact write</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;modify_project&quot;,
+  &quot;arguments&quot;: {
+    &quot;id_or_slug&quot;: &quot;my-mod&quot;,
+    &quot;data&quot;: {
+      &quot;description&quot;: &quot;New summary&quot;
+    },
+    &quot;confirm&quot;: true
+  }
+}</pre></article><article class="tool" data-name="patch_projects" data-kind="WRITE" data-cat="Projects">
+  <div class="thead"><h3><code>patch_projects</code></h3><span class="badge write">WRITE</span></div>
+  <p class="title">Modify multiple projects</p><p>WRITE (token + confirm=true required). Edit many own projects with same fields.</p>
+  <h4>Parameters</h4><ul><li><code>ids</code> <em>array · required</em></li><li><code>data</code> <em>object · required</em> — Modrinth API data object; see docs.modrinth.com/api</li><li><code>confirm</code> <em>boolean · required</em> — Must be true only after user explicitly approves this exact write</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;patch_projects&quot;,
+  &quot;arguments&quot;: {
+    &quot;ids&quot;: [
+      &quot;VALUE&quot;
+    ],
+    &quot;data&quot;: {},
+    &quot;confirm&quot;: true
+  }
+}</pre></article><article class="tool" data-name="delete_project" data-kind="WRITE" data-cat="Projects">
+  <div class="thead"><h3><code>delete_project</code></h3><span class="badge write">WRITE</span></div>
+  <p class="title">Delete project</p><p>WRITE (token + confirm=true required). DELETE own project permanently.</p>
+  <h4>Parameters</h4><ul><li><code>id_or_slug</code> <em>string · required</em> — Project ID or slug</li><li><code>confirm</code> <em>boolean · required</em> — Must be true only after user explicitly approves this exact write</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;delete_project&quot;,
+  &quot;arguments&quot;: {
+    &quot;id_or_slug&quot;: &quot;ID_OR_SLUG&quot;,
+    &quot;confirm&quot;: true
+  }
+}</pre></article><article class="tool" data-name="change_icon" data-kind="WRITE" data-cat="Projects">
+  <div class="thead"><h3><code>change_icon</code></h3><span class="badge write">WRITE</span></div>
+  <p class="title">Change project icon</p><p>WRITE. Upload local image as own project icon.</p>
+  <h4>Parameters</h4><ul><li><code>id_or_slug</code> <em>string · required</em></li><li><code>file_path</code> <em>string · required</em></li><li><code>confirm</code> <em>boolean · required</em> — Must be true only after user explicitly approves this exact write</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;change_icon&quot;,
+  &quot;arguments&quot;: {
+    &quot;id_or_slug&quot;: &quot;ID_OR_SLUG&quot;,
+    &quot;file_path&quot;: &quot;FILE_PATH&quot;,
+    &quot;confirm&quot;: true
+  }
+}</pre></article><article class="tool" data-name="delete_project_icon" data-kind="WRITE" data-cat="Projects">
+  <div class="thead"><h3><code>delete_project_icon</code></h3><span class="badge write">WRITE</span></div>
+  <p class="title">Delete project icon</p><p>WRITE (token + confirm=true required). Remove own project icon.</p>
+  <h4>Parameters</h4><ul><li><code>id_or_slug</code> <em>string · required</em> — Project ID or slug</li><li><code>confirm</code> <em>boolean · required</em> — Must be true only after user explicitly approves this exact write</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;delete_project_icon&quot;,
+  &quot;arguments&quot;: {
+    &quot;id_or_slug&quot;: &quot;ID_OR_SLUG&quot;,
+    &quot;confirm&quot;: true
+  }
+}</pre></article><article class="tool" data-name="upload_gallery" data-kind="WRITE" data-cat="Projects">
+  <div class="thead"><h3><code>upload_gallery</code></h3><span class="badge write">WRITE</span></div>
+  <p class="title">Upload gallery image</p><p>WRITE. Upload local image to own project gallery.</p>
+  <h4>Parameters</h4><ul><li><code>id_or_slug</code> <em>string · required</em></li><li><code>file_path</code> <em>string · required</em></li><li><code>featured</code> <em>boolean · optional</em></li><li><code>title</code> <em>string · optional</em></li><li><code>description</code> <em>string · optional</em></li><li><code>ordering</code> <em>integer · optional</em></li><li><code>confirm</code> <em>boolean · required</em> — Must be true only after user explicitly approves this exact write</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;upload_gallery&quot;,
+  &quot;arguments&quot;: {
+    &quot;id_or_slug&quot;: &quot;ID_OR_SLUG&quot;,
+    &quot;file_path&quot;: &quot;FILE_PATH&quot;,
+    &quot;confirm&quot;: true
+  }
+}</pre></article><article class="tool" data-name="modify_gallery_image" data-kind="WRITE" data-cat="Projects">
+  <div class="thead"><h3><code>modify_gallery_image</code></h3><span class="badge write">WRITE</span></div>
+  <p class="title">Modify gallery image</p><p>WRITE (token + confirm=true required). Edit gallery image metadata (url required in data: url, featured, title, description, ordering).</p>
+  <h4>Parameters</h4><ul><li><code>id_or_slug</code> <em>string · required</em> — Project ID or slug</li><li><code>data</code> <em>object · required</em> — Modrinth API data object; see docs.modrinth.com/api</li><li><code>confirm</code> <em>boolean · required</em> — Must be true only after user explicitly approves this exact write</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;modify_gallery_image&quot;,
+  &quot;arguments&quot;: {
+    &quot;id_or_slug&quot;: &quot;ID_OR_SLUG&quot;,
+    &quot;data&quot;: {},
+    &quot;confirm&quot;: true
+  }
+}</pre></article><article class="tool" data-name="delete_gallery_image" data-kind="WRITE" data-cat="Projects">
+  <div class="thead"><h3><code>delete_gallery_image</code></h3><span class="badge write">WRITE</span></div>
+  <p class="title">Delete gallery image</p><p>WRITE (token + confirm=true required). Delete gallery image by its URL.</p>
+  <h4>Parameters</h4><ul><li><code>id_or_slug</code> <em>string · required</em> — Project ID or slug</li><li><code>url</code> <em>string · required</em></li><li><code>confirm</code> <em>boolean · required</em> — Must be true only after user explicitly approves this exact write</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;delete_gallery_image&quot;,
+  &quot;arguments&quot;: {
+    &quot;id_or_slug&quot;: &quot;ID_OR_SLUG&quot;,
+    &quot;url&quot;: &quot;URL&quot;,
+    &quot;confirm&quot;: true
+  }
+}</pre></article><article class="tool" data-name="follow_project" data-kind="WRITE" data-cat="Projects">
+  <div class="thead"><h3><code>follow_project</code></h3><span class="badge write">WRITE</span></div>
+  <p class="title">Follow/unfollow project</p><p>WRITE. follow=true follow, false unfollow.</p>
+  <h4>Parameters</h4><ul><li><code>id_or_slug</code> <em>string · required</em></li><li><code>follow</code> <em>boolean · required</em></li><li><code>confirm</code> <em>boolean · required</em> — Must be true only after user explicitly approves this exact write</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;follow_project&quot;,
+  &quot;arguments&quot;: {
+    &quot;id_or_slug&quot;: &quot;sodium&quot;,
+    &quot;follow&quot;: true,
+    &quot;confirm&quot;: true
+  }
+}</pre></article><article class="tool" data-name="schedule_project" data-kind="WRITE" data-cat="Projects">
+  <div class="thead"><h3><code>schedule_project</code></h3><span class="badge write">WRITE</span></div>
+  <p class="title">Schedule project</p><p>WRITE (token + confirm=true required). Schedule a project status change (data: time, requested_status).</p>
+  <h4>Parameters</h4><ul><li><code>id_or_slug</code> <em>string · required</em> — Project ID or slug</li><li><code>data</code> <em>object · required</em> — Modrinth API data object; see docs.modrinth.com/api</li><li><code>confirm</code> <em>boolean · required</em> — Must be true only after user explicitly approves this exact write</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;schedule_project&quot;,
+  &quot;arguments&quot;: {
+    &quot;id_or_slug&quot;: &quot;ID_OR_SLUG&quot;,
+    &quot;data&quot;: {},
+    &quot;confirm&quot;: true
+  }
+}</pre></article></section><section class="cat" id="versions"><h2>Versions <span>9</span></h2><article class="tool" data-name="list_versions" data-kind="READ" data-cat="Versions">
+  <div class="thead"><h3><code>list_versions</code></h3><span class="badge read">READ</span></div>
+  <p class="title">List project versions</p><p>List versions/files of a Modrinth project, optionally filtered by loaders and game versions. Each version includes downloadable files with URLs and hashes.</p>
+  <h4>Parameters</h4><ul><li><code>id_or_slug</code> <em>string · required</em> — Project ID or slug</li><li><code>loaders</code> <em>array · optional</em> — e.g. [&#x27;fabric&#x27;,&#x27;forge&#x27;,&#x27;neoforge&#x27;,&#x27;quilt&#x27;,&#x27;paper&#x27;]</li><li><code>game_versions</code> <em>array · optional</em> — e.g. [&#x27;1.21.1&#x27;,&#x27;1.20.1&#x27;]</li><li><code>featured</code> <em>boolean · optional</em> — Only featured versions when true</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;list_versions&quot;,
+  &quot;arguments&quot;: {
+    &quot;id_or_slug&quot;: &quot;sodium&quot;,
+    &quot;loaders&quot;: [
+      &quot;fabric&quot;
+    ],
+    &quot;game_versions&quot;: [
+      &quot;1.21.1&quot;
+    ]
+  }
+}</pre></article><article class="tool" data-name="get_version" data-kind="READ" data-cat="Versions">
+  <div class="thead"><h3><code>get_version</code></h3><span class="badge read">READ</span></div>
+  <p class="title">Get Modrinth version</p><p>Get one version by its version ID, including files and dependencies.</p>
+  <h4>Parameters</h4><ul><li><code>id</code> <em>string · required</em> — Version ID (8-char)</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;get_version&quot;,
+  &quot;arguments&quot;: {
+    &quot;id&quot;: &quot;VERSION_ID&quot;
+  }
+}</pre></article><article class="tool" data-name="get_versions" data-kind="READ" data-cat="Versions">
+  <div class="thead"><h3><code>get_versions</code></h3><span class="badge read">READ</span></div>
+  <p class="title">Get multiple versions</p><p>Get many versions by IDs at once.</p>
+  <h4>Parameters</h4><ul><li><code>ids</code> <em>array · required</em></li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;get_versions&quot;,
+  &quot;arguments&quot;: {
+    &quot;ids&quot;: [
+      &quot;VERSION_ID_1&quot;,
+      &quot;VERSION_ID_2&quot;
+    ]
+  }
+}</pre></article><article class="tool" data-name="get_version_by_number" data-kind="READ" data-cat="Versions">
+  <div class="thead"><h3><code>get_version_by_number</code></h3><span class="badge read">READ</span></div>
+  <p class="title">Get version by number</p><p>Get a project version by version ID or version number.</p>
+  <h4>Parameters</h4><ul><li><code>id_or_slug</code> <em>string · required</em> — Project ID or slug</li><li><code>version</code> <em>string · required</em></li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;get_version_by_number&quot;,
+  &quot;arguments&quot;: {
+    &quot;id_or_slug&quot;: &quot;sodium&quot;,
+    &quot;version&quot;: &quot;mc1.21.1-0.6.0&quot;
+  }
+}</pre></article><article class="tool" data-name="create_version" data-kind="WRITE" data-cat="Versions">
+  <div class="thead"><h3><code>create_version</code></h3><span class="badge write">WRITE</span></div>
+  <p class="title">Upload Modrinth version</p><p>WRITE. Upload version files from local paths. data needs project_id,name,version_number,game_versions,loaders,version_type,dependencies,changelog.</p>
+  <h4>Parameters</h4><ul><li><code>data</code> <em>object · required</em> — Modrinth API data object; see docs.modrinth.com/api</li><li><code>file_paths</code> <em>array · required</em></li><li><code>confirm</code> <em>boolean · required</em> — Must be true only after user explicitly approves this exact write</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;create_version&quot;,
+  &quot;arguments&quot;: {
+    &quot;data&quot;: {
+      &quot;project_id&quot;: &quot;PROJECT_ID&quot;,
+      &quot;name&quot;: &quot;1.0.0&quot;,
+      &quot;version_number&quot;: &quot;1.0.0&quot;,
+      &quot;game_versions&quot;: [
+        &quot;1.21.1&quot;
+      ],
+      &quot;loaders&quot;: [
+        &quot;fabric&quot;
+      ],
+      &quot;version_type&quot;: &quot;release&quot;,
+      &quot;dependencies&quot;: [],
+      &quot;changelog&quot;: &quot;First release&quot;
+    },
+    &quot;file_paths&quot;: [
+      &quot;/path/to/my-mod.jar&quot;
+    ],
+    &quot;confirm&quot;: true
+  }
+}</pre></article><article class="tool" data-name="modify_version" data-kind="WRITE" data-cat="Versions">
+  <div class="thead"><h3><code>modify_version</code></h3><span class="badge write">WRITE</span></div>
+  <p class="title">Modify Modrinth version</p><p>WRITE. Edit own version metadata.</p>
+  <h4>Parameters</h4><ul><li><code>id</code> <em>string · required</em></li><li><code>data</code> <em>object · required</em> — Modrinth API data object; see docs.modrinth.com/api</li><li><code>confirm</code> <em>boolean · required</em> — Must be true only after user explicitly approves this exact write</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;modify_version&quot;,
+  &quot;arguments&quot;: {
+    &quot;id&quot;: &quot;VERSION_ID&quot;,
+    &quot;data&quot;: {
+      &quot;version_type&quot;: &quot;beta&quot;
+    },
+    &quot;confirm&quot;: true
+  }
+}</pre></article><article class="tool" data-name="delete_version" data-kind="WRITE" data-cat="Versions">
+  <div class="thead"><h3><code>delete_version</code></h3><span class="badge write">WRITE</span></div>
+  <p class="title">Delete version</p><p>WRITE (token + confirm=true required). DELETE own version permanently.</p>
+  <h4>Parameters</h4><ul><li><code>id</code> <em>string · required</em> — ID</li><li><code>confirm</code> <em>boolean · required</em> — Must be true only after user explicitly approves this exact write</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;delete_version&quot;,
+  &quot;arguments&quot;: {
+    &quot;id&quot;: &quot;ID&quot;,
+    &quot;confirm&quot;: true
+  }
+}</pre></article><article class="tool" data-name="add_version_files" data-kind="WRITE" data-cat="Versions">
+  <div class="thead"><h3><code>add_version_files</code></h3><span class="badge write">WRITE</span></div>
+  <p class="title">Add files to version</p><p>WRITE. Upload extra files (sources/dev/javadoc/resource pack) to own version.</p>
+  <h4>Parameters</h4><ul><li><code>id</code> <em>string · required</em></li><li><code>file_paths</code> <em>array · required</em></li><li><code>file_types</code> <em>array · optional</em></li><li><code>confirm</code> <em>boolean · required</em> — Must be true only after user explicitly approves this exact write</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;add_version_files&quot;,
+  &quot;arguments&quot;: {
+    &quot;id&quot;: &quot;ID&quot;,
+    &quot;file_paths&quot;: [
+      &quot;VALUE&quot;
+    ],
+    &quot;confirm&quot;: true
+  }
+}</pre></article><article class="tool" data-name="schedule_version" data-kind="WRITE" data-cat="Versions">
+  <div class="thead"><h3><code>schedule_version</code></h3><span class="badge write">WRITE</span></div>
+  <p class="title">Schedule version</p><p>WRITE (token + confirm=true required). Schedule a version status change (data: time, requested_status).</p>
+  <h4>Parameters</h4><ul><li><code>id</code> <em>string · required</em> — ID</li><li><code>data</code> <em>object · required</em> — Modrinth API data object; see docs.modrinth.com/api</li><li><code>confirm</code> <em>boolean · required</em> — Must be true only after user explicitly approves this exact write</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;schedule_version&quot;,
+  &quot;arguments&quot;: {
+    &quot;id&quot;: &quot;ID&quot;,
+    &quot;data&quot;: {},
+    &quot;confirm&quot;: true
+  }
+}</pre></article></section><section class="cat" id="version-files"><h2>Version files <span>5</span></h2><article class="tool" data-name="version_by_hash" data-kind="READ" data-cat="Version files">
+  <div class="thead"><h3><code>version_by_hash</code></h3><span class="badge read">READ</span></div>
+  <p class="title">Get version by file hash</p><p>Identify which Modrinth version a file belongs to, using its SHA-1 or SHA-512 hash. Useful to check what mod jar a user has.</p>
+  <h4>Parameters</h4><ul><li><code>hash</code> <em>string · required</em> — File hash (hex)</li><li><code>algorithm</code> <em>string · optional</em> — Hash algorithm (default sha1) · one of: sha1, sha512</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;version_by_hash&quot;,
+  &quot;arguments&quot;: {
+    &quot;hash&quot;: &quot;SHA1_OF_JAR&quot;,
+    &quot;algorithm&quot;: &quot;sha1&quot;
+  }
+}</pre></article><article class="tool" data-name="versions_from_hashes" data-kind="WRITE" data-cat="Version files">
+  <div class="thead"><h3><code>versions_from_hashes</code></h3><span class="badge write">WRITE</span></div>
+  <p class="title">Versions from hashes</p><p>WRITE (token + confirm=true required). Identify many files by hash at once. (POST read; confirm still required as it is a POST.)</p>
+  <h4>Parameters</h4><ul><li><code>hashes</code> <em>array · required</em></li><li><code>algorithm</code> <em>string · optional</em> · one of: sha1, sha512</li><li><code>confirm</code> <em>boolean · required</em> — Must be true only after user explicitly approves this exact write</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;versions_from_hashes&quot;,
+  &quot;arguments&quot;: {
+    &quot;hashes&quot;: [
+      &quot;SHA1_1&quot;,
+      &quot;SHA1_2&quot;
+    ],
+    &quot;algorithm&quot;: &quot;sha1&quot;,
+    &quot;confirm&quot;: true
+  }
+}</pre></article><article class="tool" data-name="latest_version_from_hash" data-kind="WRITE" data-cat="Version files">
+  <div class="thead"><h3><code>latest_version_from_hash</code></h3><span class="badge write">WRITE</span></div>
+  <p class="title">Latest version from hash</p><p>WRITE (token + confirm=true required). Newest version for a file hash, filtered by loaders/game_versions.</p>
+  <h4>Parameters</h4><ul><li><code>hash</code> <em>string · required</em></li><li><code>algorithm</code> <em>string · optional</em> · one of: sha1, sha512</li><li><code>loaders</code> <em>array · optional</em></li><li><code>game_versions</code> <em>array · optional</em></li><li><code>confirm</code> <em>boolean · required</em> — Must be true only after user explicitly approves this exact write</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;latest_version_from_hash&quot;,
+  &quot;arguments&quot;: {
+    &quot;hash&quot;: &quot;SHA1_OF_JAR&quot;,
+    &quot;loaders&quot;: [
+      &quot;fabric&quot;
+    ],
+    &quot;game_versions&quot;: [
+      &quot;1.21.1&quot;
+    ],
+    &quot;confirm&quot;: true
+  }
+}</pre></article><article class="tool" data-name="latest_versions_from_hashes" data-kind="WRITE" data-cat="Version files">
+  <div class="thead"><h3><code>latest_versions_from_hashes</code></h3><span class="badge write">WRITE</span></div>
+  <p class="title">Latest versions from hashes</p><p>WRITE (token + confirm=true required). Newest versions for many file hashes, filtered by loaders/game_versions.</p>
+  <h4>Parameters</h4><ul><li><code>hashes</code> <em>array · required</em></li><li><code>algorithm</code> <em>string · optional</em> · one of: sha1, sha512</li><li><code>loaders</code> <em>array · optional</em></li><li><code>game_versions</code> <em>array · optional</em></li><li><code>confirm</code> <em>boolean · required</em> — Must be true only after user explicitly approves this exact write</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;latest_versions_from_hashes&quot;,
+  &quot;arguments&quot;: {
+    &quot;hashes&quot;: [
+      &quot;SHA1_1&quot;
+    ],
+    &quot;loaders&quot;: [
+      &quot;fabric&quot;
+    ],
+    &quot;game_versions&quot;: [
+      &quot;1.21.1&quot;
+    ],
+    &quot;confirm&quot;: true
+  }
+}</pre></article><article class="tool" data-name="delete_file_by_hash" data-kind="WRITE" data-cat="Version files">
+  <div class="thead"><h3><code>delete_file_by_hash</code></h3><span class="badge write">WRITE</span></div>
+  <p class="title">Delete version file</p><p>WRITE (token + confirm=true required). DELETE a version file by its hash.</p>
+  <h4>Parameters</h4><ul><li><code>hash</code> <em>string · required</em></li><li><code>algorithm</code> <em>string · optional</em> · one of: sha1, sha512</li><li><code>confirm</code> <em>boolean · required</em> — Must be true only after user explicitly approves this exact write</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;delete_file_by_hash&quot;,
+  &quot;arguments&quot;: {
+    &quot;hash&quot;: &quot;HASH&quot;,
+    &quot;confirm&quot;: true
+  }
+}</pre></article></section><section class="cat" id="users"><h2>Users <span>10</span></h2><article class="tool" data-name="get_user" data-kind="READ" data-cat="Users">
+  <div class="thead"><h3><code>get_user</code></h3><span class="badge read">READ</span></div>
+  <p class="title">Get Modrinth user</p><p>Get a Modrinth user profile by user ID or username.</p>
+  <h4>Parameters</h4><ul><li><code>id_or_username</code> <em>string · required</em> — User ID or username</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;get_user&quot;,
+  &quot;arguments&quot;: {
+    &quot;id_or_username&quot;: &quot;USERNAME&quot;
+  }
+}</pre></article><article class="tool" data-name="get_users" data-kind="READ" data-cat="Users">
+  <div class="thead"><h3><code>get_users</code></h3><span class="badge read">READ</span></div>
+  <p class="title">Get multiple users</p><p>Get many users by IDs/usernames at once.</p>
+  <h4>Parameters</h4><ul><li><code>ids</code> <em>array · required</em></li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;get_users&quot;,
+  &quot;arguments&quot;: {
+    &quot;ids&quot;: [
+      &quot;USERNAME&quot;
+    ]
+  }
+}</pre></article><article class="tool" data-name="get_me" data-kind="AUTH" data-cat="Users">
+  <div class="thead"><h3><code>get_me</code></h3><span class="badge auth">AUTH</span></div>
+  <p class="title">Get own user</p><p>AUTH (token required). User profile from the auth token.</p>
+  <h4>Parameters</h4><ul><li>No parameters.</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;get_me&quot;,
+  &quot;arguments&quot;: {}
+}</pre></article><article class="tool" data-name="get_user_projects" data-kind="READ" data-cat="Users">
+  <div class="thead"><h3><code>get_user_projects</code></h3><span class="badge read">READ</span></div>
+  <p class="title">List a user&#x27;s projects</p><p>List all projects owned by a Modrinth user (by ID or username).</p>
+  <h4>Parameters</h4><ul><li><code>id_or_username</code> <em>string · required</em> — User ID or username</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;get_user_projects&quot;,
+  &quot;arguments&quot;: {
+    &quot;id_or_username&quot;: &quot;USERNAME&quot;
+  }
+}</pre></article><article class="tool" data-name="get_followed_projects" data-kind="AUTH" data-cat="Users">
+  <div class="thead"><h3><code>get_followed_projects</code></h3><span class="badge auth">AUTH</span></div>
+  <p class="title">Followed projects</p><p>AUTH (token required). Projects a user follows.</p>
+  <h4>Parameters</h4><ul><li><code>id_or_username</code> <em>string · required</em> — User ID or username</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;get_followed_projects&quot;,
+  &quot;arguments&quot;: {
+    &quot;id_or_username&quot;: &quot;USERNAME&quot;
+  }
+}</pre></article><article class="tool" data-name="modify_user" data-kind="WRITE" data-cat="Users">
+  <div class="thead"><h3><code>modify_user</code></h3><span class="badge write">WRITE</span></div>
+  <p class="title">Modify user</p><p>WRITE (token + confirm=true required). Edit own profile (username, email, bio, payout data...).</p>
+  <h4>Parameters</h4><ul><li><code>id_or_username</code> <em>string · required</em> — User ID or username</li><li><code>data</code> <em>object · required</em> — Modrinth API data object; see docs.modrinth.com/api</li><li><code>confirm</code> <em>boolean · required</em> — Must be true only after user explicitly approves this exact write</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;modify_user&quot;,
+  &quot;arguments&quot;: {
+    &quot;id_or_username&quot;: &quot;ID_OR_USERNAME&quot;,
+    &quot;data&quot;: {},
+    &quot;confirm&quot;: true
+  }
+}</pre></article><article class="tool" data-name="change_user_icon" data-kind="WRITE" data-cat="Users">
+  <div class="thead"><h3><code>change_user_icon</code></h3><span class="badge write">WRITE</span></div>
+  <p class="title">Change user avatar</p><p>WRITE (token + confirm=true required). Upload local image as own avatar.</p>
+  <h4>Parameters</h4><ul><li><code>id_or_username</code> <em>string · required</em> — User ID or username</li><li><code>file_path</code> <em>string · required</em></li><li><code>confirm</code> <em>boolean · required</em> — Must be true only after user explicitly approves this exact write</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;change_user_icon&quot;,
+  &quot;arguments&quot;: {
+    &quot;id_or_username&quot;: &quot;ID_OR_USERNAME&quot;,
+    &quot;file_path&quot;: &quot;FILE_PATH&quot;,
+    &quot;confirm&quot;: true
+  }
+}</pre></article><article class="tool" data-name="delete_user_icon" data-kind="WRITE" data-cat="Users">
+  <div class="thead"><h3><code>delete_user_icon</code></h3><span class="badge write">WRITE</span></div>
+  <p class="title">Delete user avatar</p><p>WRITE (token + confirm=true required). Remove own avatar.</p>
+  <h4>Parameters</h4><ul><li><code>id_or_username</code> <em>string · required</em> — User ID or username</li><li><code>confirm</code> <em>boolean · required</em> — Must be true only after user explicitly approves this exact write</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;delete_user_icon&quot;,
+  &quot;arguments&quot;: {
+    &quot;id_or_username&quot;: &quot;ID_OR_USERNAME&quot;,
+    &quot;confirm&quot;: true
+  }
+}</pre></article><article class="tool" data-name="payout_history" data-kind="AUTH" data-cat="Users">
+  <div class="thead"><h3><code>payout_history</code></h3><span class="badge auth">AUTH</span></div>
+  <p class="title">Payout history</p><p>AUTH (token required). Own payout history.</p>
+  <h4>Parameters</h4><ul><li><code>id_or_username</code> <em>string · required</em> — User ID or username</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;payout_history&quot;,
+  &quot;arguments&quot;: {
+    &quot;id_or_username&quot;: &quot;ID_OR_USERNAME&quot;
+  }
+}</pre></article><article class="tool" data-name="withdraw_payout" data-kind="WRITE" data-cat="Users">
+  <div class="thead"><h3><code>withdraw_payout</code></h3><span class="badge write">WRITE</span></div>
+  <p class="title">Withdraw payout</p><p>WRITE (token + confirm=true required). Withdraw own payout balance. Fees may be withheld; read Modrinth frontend warnings first.</p>
+  <h4>Parameters</h4><ul><li><code>id_or_username</code> <em>string · required</em> — User ID or username</li><li><code>data</code> <em>object · optional</em> — Modrinth API data object; see docs.modrinth.com/api</li><li><code>confirm</code> <em>boolean · required</em> — Must be true only after user explicitly approves this exact write</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;withdraw_payout&quot;,
+  &quot;arguments&quot;: {
+    &quot;id_or_username&quot;: &quot;ID_OR_USERNAME&quot;,
+    &quot;confirm&quot;: true
+  }
+}</pre></article></section><section class="cat" id="notifications"><h2>Notifications <span>7</span></h2><article class="tool" data-name="list_notifications" data-kind="AUTH" data-cat="Notifications">
+  <div class="thead"><h3><code>list_notifications</code></h3><span class="badge auth">AUTH</span></div>
+  <p class="title">List notifications</p><p>AUTH. List own notifications by user ID (token required).</p>
+  <h4>Parameters</h4><ul><li><code>user_id</code> <em>string · required</em></li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;list_notifications&quot;,
+  &quot;arguments&quot;: {
+    &quot;user_id&quot;: &quot;USER_ID&quot;
+  }
+}</pre></article><article class="tool" data-name="get_notifications" data-kind="AUTH" data-cat="Notifications">
+  <div class="thead"><h3><code>get_notifications</code></h3><span class="badge auth">AUTH</span></div>
+  <p class="title">Get notifications by IDs</p><p>AUTH (token required). Get specific notifications by IDs.</p>
+  <h4>Parameters</h4><ul><li><code>ids</code> <em>array · required</em></li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;get_notifications&quot;,
+  &quot;arguments&quot;: {
+    &quot;ids&quot;: [
+      &quot;NOTIFICATION_ID&quot;
+    ]
+  }
+}</pre></article><article class="tool" data-name="get_notification" data-kind="AUTH" data-cat="Notifications">
+  <div class="thead"><h3><code>get_notification</code></h3><span class="badge auth">AUTH</span></div>
+  <p class="title">Get notification</p><p>AUTH (token required). Get one notification by ID.</p>
+  <h4>Parameters</h4><ul><li><code>id</code> <em>string · required</em> — ID</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;get_notification&quot;,
+  &quot;arguments&quot;: {
+    &quot;id&quot;: &quot;ID&quot;
+  }
+}</pre></article><article class="tool" data-name="read_notification" data-kind="WRITE" data-cat="Notifications">
+  <div class="thead"><h3><code>read_notification</code></h3><span class="badge write">WRITE</span></div>
+  <p class="title">Mark notification read</p><p>WRITE (token + confirm=true required). Mark one notification as read.</p>
+  <h4>Parameters</h4><ul><li><code>id</code> <em>string · required</em> — ID</li><li><code>confirm</code> <em>boolean · required</em> — Must be true only after user explicitly approves this exact write</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;read_notification&quot;,
+  &quot;arguments&quot;: {
+    &quot;id&quot;: &quot;ID&quot;,
+    &quot;confirm&quot;: true
+  }
+}</pre></article><article class="tool" data-name="read_notifications" data-kind="WRITE" data-cat="Notifications">
+  <div class="thead"><h3><code>read_notifications</code></h3><span class="badge write">WRITE</span></div>
+  <p class="title">Mark notifications read</p><p>WRITE (token + confirm=true required). Mark many notifications as read.</p>
+  <h4>Parameters</h4><ul><li><code>ids</code> <em>array · required</em></li><li><code>confirm</code> <em>boolean · required</em> — Must be true only after user explicitly approves this exact write</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;read_notifications&quot;,
+  &quot;arguments&quot;: {
+    &quot;ids&quot;: [
+      &quot;VALUE&quot;
+    ],
+    &quot;confirm&quot;: true
+  }
+}</pre></article><article class="tool" data-name="delete_notification" data-kind="WRITE" data-cat="Notifications">
+  <div class="thead"><h3><code>delete_notification</code></h3><span class="badge write">WRITE</span></div>
+  <p class="title">Delete notification</p><p>WRITE. Delete/mark-read own notification by ID.</p>
+  <h4>Parameters</h4><ul><li><code>id</code> <em>string · required</em></li><li><code>confirm</code> <em>boolean · required</em> — Must be true only after user explicitly approves this exact write</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;delete_notification&quot;,
+  &quot;arguments&quot;: {
+    &quot;id&quot;: &quot;ID&quot;,
+    &quot;confirm&quot;: true
+  }
+}</pre></article><article class="tool" data-name="delete_notifications" data-kind="WRITE" data-cat="Notifications">
+  <div class="thead"><h3><code>delete_notifications</code></h3><span class="badge write">WRITE</span></div>
+  <p class="title">Delete notifications</p><p>WRITE (token + confirm=true required). Delete many notifications by IDs.</p>
+  <h4>Parameters</h4><ul><li><code>ids</code> <em>array · required</em></li><li><code>confirm</code> <em>boolean · required</em> — Must be true only after user explicitly approves this exact write</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;delete_notifications&quot;,
+  &quot;arguments&quot;: {
+    &quot;ids&quot;: [
+      &quot;VALUE&quot;
+    ],
+    &quot;confirm&quot;: true
+  }
+}</pre></article></section><section class="cat" id="threads-reports"><h2>Threads &amp; reports <span>9</span></h2><article class="tool" data-name="get_threads" data-kind="AUTH" data-cat="Threads &amp; reports">
+  <div class="thead"><h3><code>get_threads</code></h3><span class="badge auth">AUTH</span></div>
+  <p class="title">Get threads by IDs</p><p>AUTH (token required). Get threads by IDs.</p>
+  <h4>Parameters</h4><ul><li><code>ids</code> <em>array · required</em></li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;get_threads&quot;,
+  &quot;arguments&quot;: {
+    &quot;ids&quot;: [
+      &quot;VALUE&quot;
+    ]
+  }
+}</pre></article><article class="tool" data-name="get_thread" data-kind="AUTH" data-cat="Threads &amp; reports">
+  <div class="thead"><h3><code>get_thread</code></h3><span class="badge auth">AUTH</span></div>
+  <p class="title">Get thread</p><p>AUTH (token required). Get one thread with messages.</p>
+  <h4>Parameters</h4><ul><li><code>id</code> <em>string · required</em> — ID</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;get_thread&quot;,
+  &quot;arguments&quot;: {
+    &quot;id&quot;: &quot;THREAD_ID&quot;
+  }
+}</pre></article><article class="tool" data-name="send_thread_message" data-kind="WRITE" data-cat="Threads &amp; reports">
+  <div class="thead"><h3><code>send_thread_message</code></h3><span class="badge write">WRITE</span></div>
+  <p class="title">Send thread message</p><p>WRITE (token + confirm=true required). Send a message in a thread (data: body, replying_to optional).</p>
+  <h4>Parameters</h4><ul><li><code>id</code> <em>string · required</em> — ID</li><li><code>data</code> <em>object · required</em> — Modrinth API data object; see docs.modrinth.com/api</li><li><code>confirm</code> <em>boolean · required</em> — Must be true only after user explicitly approves this exact write</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;send_thread_message&quot;,
+  &quot;arguments&quot;: {
+    &quot;id&quot;: &quot;THREAD_ID&quot;,
+    &quot;data&quot;: {
+      &quot;body&quot;: &quot;Hello&quot;
+    },
+    &quot;confirm&quot;: true
+  }
+}</pre></article><article class="tool" data-name="delete_thread_message" data-kind="WRITE" data-cat="Threads &amp; reports">
+  <div class="thead"><h3><code>delete_thread_message</code></h3><span class="badge write">WRITE</span></div>
+  <p class="title">Delete thread message</p><p>WRITE (token + confirm=true required). Delete own thread message.</p>
+  <h4>Parameters</h4><ul><li><code>id</code> <em>string · required</em> — ID</li><li><code>confirm</code> <em>boolean · required</em> — Must be true only after user explicitly approves this exact write</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;delete_thread_message&quot;,
+  &quot;arguments&quot;: {
+    &quot;id&quot;: &quot;ID&quot;,
+    &quot;confirm&quot;: true
+  }
+}</pre></article><article class="tool" data-name="submit_report" data-kind="WRITE" data-cat="Threads &amp; reports">
+  <div class="thead"><h3><code>submit_report</code></h3><span class="badge write">WRITE</span></div>
+  <p class="title">Submit report</p><p>WRITE (token + confirm=true required). Report a project/user/version (data: report_type, item_id, item_type, body).</p>
+  <h4>Parameters</h4><ul><li><code>data</code> <em>object · required</em> — Modrinth API data object; see docs.modrinth.com/api</li><li><code>confirm</code> <em>boolean · required</em> — Must be true only after user explicitly approves this exact write</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;submit_report&quot;,
+  &quot;arguments&quot;: {
+    &quot;data&quot;: {
+      &quot;report_type&quot;: &quot;spam&quot;,
+      &quot;item_id&quot;: &quot;PROJECT_ID&quot;,
+      &quot;item_type&quot;: &quot;project&quot;,
+      &quot;body&quot;: &quot;Reason&quot;
+    },
+    &quot;confirm&quot;: true
+  }
+}</pre></article><article class="tool" data-name="get_reports" data-kind="AUTH" data-cat="Threads &amp; reports">
+  <div class="thead"><h3><code>get_reports</code></h3><span class="badge auth">AUTH</span></div>
+  <p class="title">Get reports by IDs</p><p>AUTH (token required). Get reports by IDs.</p>
+  <h4>Parameters</h4><ul><li><code>ids</code> <em>array · required</em></li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;get_reports&quot;,
+  &quot;arguments&quot;: {
+    &quot;ids&quot;: [
+      &quot;VALUE&quot;
+    ]
+  }
+}</pre></article><article class="tool" data-name="get_report" data-kind="AUTH" data-cat="Threads &amp; reports">
+  <div class="thead"><h3><code>get_report</code></h3><span class="badge auth">AUTH</span></div>
+  <p class="title">Get report</p><p>AUTH (token required). Get one report.</p>
+  <h4>Parameters</h4><ul><li><code>id</code> <em>string · required</em> — ID</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;get_report&quot;,
+  &quot;arguments&quot;: {
+    &quot;id&quot;: &quot;ID&quot;
+  }
+}</pre></article><article class="tool" data-name="get_open_reports" data-kind="AUTH" data-cat="Threads &amp; reports">
+  <div class="thead"><h3><code>get_open_reports</code></h3><span class="badge auth">AUTH</span></div>
+  <p class="title">Open reports</p><p>AUTH (token required). List open reports (moderation).</p>
+  <h4>Parameters</h4><ul><li><code>count</code> <em>integer · optional</em></li><li><code>offset</code> <em>integer · optional</em></li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;get_open_reports&quot;,
+  &quot;arguments&quot;: {}
+}</pre></article><article class="tool" data-name="modify_report" data-kind="WRITE" data-cat="Threads &amp; reports">
+  <div class="thead"><h3><code>modify_report</code></h3><span class="badge write">WRITE</span></div>
+  <p class="title">Modify report</p><p>WRITE (token + confirm=true required). Edit/close a report (data: closed etc.).</p>
+  <h4>Parameters</h4><ul><li><code>id</code> <em>string · required</em> — ID</li><li><code>data</code> <em>object · required</em> — Modrinth API data object; see docs.modrinth.com/api</li><li><code>confirm</code> <em>boolean · required</em> — Must be true only after user explicitly approves this exact write</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;modify_report&quot;,
+  &quot;arguments&quot;: {
+    &quot;id&quot;: &quot;ID&quot;,
+    &quot;data&quot;: {},
+    &quot;confirm&quot;: true
+  }
+}</pre></article></section><section class="cat" id="teams"><h2>Teams <span>7</span></h2><article class="tool" data-name="get_teams" data-kind="READ" data-cat="Teams">
+  <div class="thead"><h3><code>get_teams</code></h3><span class="badge read">READ</span></div>
+  <p class="title">Get multiple teams</p><p>Get members of many teams by team IDs.</p>
+  <h4>Parameters</h4><ul><li><code>ids</code> <em>array · required</em></li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;get_teams&quot;,
+  &quot;arguments&quot;: {
+    &quot;ids&quot;: [
+      &quot;VALUE&quot;
+    ]
+  }
+}</pre></article><article class="tool" data-name="get_team_members" data-kind="READ" data-cat="Teams">
+  <div class="thead"><h3><code>get_team_members</code></h3><span class="badge read">READ</span></div>
+  <p class="title">Team members</p><p>Members of a team.</p>
+  <h4>Parameters</h4><ul><li><code>team_id</code> <em>string · required</em> — ID</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;get_team_members&quot;,
+  &quot;arguments&quot;: {
+    &quot;team_id&quot;: &quot;TEAM_ID&quot;
+  }
+}</pre></article><article class="tool" data-name="add_team_member" data-kind="WRITE" data-cat="Teams">
+  <div class="thead"><h3><code>add_team_member</code></h3><span class="badge write">WRITE</span></div>
+  <p class="title">Add team member</p><p>WRITE (token + confirm=true required). Invite a user to own team (data: user_id, role, permissions, payouts_split).</p>
+  <h4>Parameters</h4><ul><li><code>team_id</code> <em>string · required</em> — ID</li><li><code>data</code> <em>object · required</em> — Modrinth API data object; see docs.modrinth.com/api</li><li><code>confirm</code> <em>boolean · required</em> — Must be true only after user explicitly approves this exact write</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;add_team_member&quot;,
+  &quot;arguments&quot;: {
+    &quot;team_id&quot;: &quot;TEAM_ID&quot;,
+    &quot;data&quot;: {
+      &quot;user_id&quot;: &quot;USER_ID&quot;,
+      &quot;role&quot;: &quot;Developer&quot;
+    },
+    &quot;confirm&quot;: true
+  }
+}</pre></article><article class="tool" data-name="modify_team_member" data-kind="WRITE" data-cat="Teams">
+  <div class="thead"><h3><code>modify_team_member</code></h3><span class="badge write">WRITE</span></div>
+  <p class="title">Modify team member</p><p>WRITE (token + confirm=true required). Edit a team member role/permissions/payouts_split.</p>
+  <h4>Parameters</h4><ul><li><code>team_id</code> <em>string · required</em> — ID</li><li><code>user_id</code> <em>string · required</em> — ID</li><li><code>data</code> <em>object · required</em> — Modrinth API data object; see docs.modrinth.com/api</li><li><code>confirm</code> <em>boolean · required</em> — Must be true only after user explicitly approves this exact write</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;modify_team_member&quot;,
+  &quot;arguments&quot;: {
+    &quot;team_id&quot;: &quot;TEAM_ID&quot;,
+    &quot;user_id&quot;: &quot;USER_ID&quot;,
+    &quot;data&quot;: {},
+    &quot;confirm&quot;: true
+  }
+}</pre></article><article class="tool" data-name="delete_team_member" data-kind="WRITE" data-cat="Teams">
+  <div class="thead"><h3><code>delete_team_member</code></h3><span class="badge write">WRITE</span></div>
+  <p class="title">Remove team member</p><p>WRITE (token + confirm=true required). Remove a member from own team.</p>
+  <h4>Parameters</h4><ul><li><code>team_id</code> <em>string · required</em> — ID</li><li><code>user_id</code> <em>string · required</em> — ID</li><li><code>confirm</code> <em>boolean · required</em> — Must be true only after user explicitly approves this exact write</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;delete_team_member&quot;,
+  &quot;arguments&quot;: {
+    &quot;team_id&quot;: &quot;TEAM_ID&quot;,
+    &quot;user_id&quot;: &quot;USER_ID&quot;,
+    &quot;confirm&quot;: true
+  }
+}</pre></article><article class="tool" data-name="join_team" data-kind="WRITE" data-cat="Teams">
+  <div class="thead"><h3><code>join_team</code></h3><span class="badge write">WRITE</span></div>
+  <p class="title">Join team</p><p>WRITE (token + confirm=true required). Accept a team invite / join a team.</p>
+  <h4>Parameters</h4><ul><li><code>team_id</code> <em>string · required</em> — ID</li><li><code>confirm</code> <em>boolean · required</em> — Must be true only after user explicitly approves this exact write</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;join_team&quot;,
+  &quot;arguments&quot;: {
+    &quot;team_id&quot;: &quot;TEAM_ID&quot;,
+    &quot;confirm&quot;: true
+  }
+}</pre></article><article class="tool" data-name="transfer_team_ownership" data-kind="WRITE" data-cat="Teams">
+  <div class="thead"><h3><code>transfer_team_ownership</code></h3><span class="badge write">WRITE</span></div>
+  <p class="title">Transfer team ownership</p><p>WRITE (token + confirm=true required). Transfer team ownership to another member (data: user_id).</p>
+  <h4>Parameters</h4><ul><li><code>team_id</code> <em>string · required</em> — ID</li><li><code>data</code> <em>object · required</em> — Modrinth API data object; see docs.modrinth.com/api</li><li><code>confirm</code> <em>boolean · required</em> — Must be true only after user explicitly approves this exact write</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;transfer_team_ownership&quot;,
+  &quot;arguments&quot;: {
+    &quot;team_id&quot;: &quot;TEAM_ID&quot;,
+    &quot;data&quot;: {},
+    &quot;confirm&quot;: true
+  }
+}</pre></article></section><section class="cat" id="tags-misc"><h2>Tags &amp; misc <span>4</span></h2><article class="tool" data-name="tags" data-kind="READ" data-cat="Tags &amp; misc">
+  <div class="thead"><h3><code>tags</code></h3><span class="badge read">READ</span></div>
+  <p class="title">List Modrinth tags</p><p>List valid tag values: category, loader, game_version, license, donation_platform, report_type, project_type or side_type. Use these values in search facets/filters.</p>
+  <h4>Parameters</h4><ul><li><code>type</code> <em>string · required</em> — Tag type to list · one of: category, loader, game_version, license, donation_platform, report_type, project_type, side_type</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;tags&quot;,
+  &quot;arguments&quot;: {
+    &quot;type&quot;: &quot;loader&quot;
+  }
+}</pre></article><article class="tool" data-name="license_text" data-kind="READ" data-cat="Tags &amp; misc">
+  <div class="thead"><h3><code>license_text</code></h3><span class="badge read">READ</span></div>
+  <p class="title">License text</p><p>Full text of a license by SPDX id, e.g. MIT.</p>
+  <h4>Parameters</h4><ul><li><code>id</code> <em>string · required</em></li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;license_text&quot;,
+  &quot;arguments&quot;: {
+    &quot;id&quot;: &quot;MIT&quot;
+  }
+}</pre></article><article class="tool" data-name="statistics" data-kind="READ" data-cat="Tags &amp; misc">
+  <div class="thead"><h3><code>statistics</code></h3><span class="badge read">READ</span></div>
+  <p class="title">Modrinth statistics</p><p>Site-wide Modrinth statistics: total projects, versions, files, authors and downloads.</p>
+  <h4>Parameters</h4><ul><li>No parameters.</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;statistics&quot;,
+  &quot;arguments&quot;: {}
+}</pre></article><article class="tool" data-name="forge_updates" data-kind="READ" data-cat="Tags &amp; misc">
+  <div class="thead"><h3><code>forge_updates</code></h3><span class="badge read">READ</span></div>
+  <p class="title">Forge updates JSON</p><p>Forge update-checker JSON for a project.</p>
+  <h4>Parameters</h4><ul><li><code>id_or_slug</code> <em>string · required</em> — Project ID or slug</li></ul>
+  <div class="codehead"><span>Example tool call</span><button class="copy">Copy</button></div>
+  <pre>{
+  &quot;name&quot;: &quot;forge_updates&quot;,
+  &quot;arguments&quot;: {
+    &quot;id_or_slug&quot;: &quot;PROJECT_SLUG&quot;
+  }
+}</pre></article></section></main><footer>modrinth-mcp v1.3.0 by Its2Pawan · Modrinth API docs: <a href="https://docs.modrinth.com/api/">docs.modrinth.com/api</a></footer><script>document.querySelectorAll('.copy').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.closest('.tool').querySelector('pre').innerText);b.textContent='Copied!';setTimeout(()=>b.textContent='Copy',1200)});
+const q=document.getElementById('q'),k=document.getElementById('kind');
+function filt(){const s=q.value.toLowerCase();document.querySelectorAll('.tool').forEach(t=>{t.style.display=(t.innerText.toLowerCase().includes(s)&&(!k.value||t.dataset.kind===k.value))?'':'none'});
+document.querySelectorAll('.cat').forEach(c=>{c.style.display=[...c.querySelectorAll('.tool')].some(t=>t.style.display!=='none')?'':'none'})}
+if(q){q.oninput=filt;k.onchange=filt}</script></body></html>
