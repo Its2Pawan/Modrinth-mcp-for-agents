@@ -131,7 +131,10 @@ Accept: application/json, text/event-stream
 
 ### Troubleshooting
 
-- OAuth/sign-in detection fails → API key → Send as `x-api-key`, or No sign-in for reads.
+- “Couldn't start sign-in” → this server has no OAuth sign-in to start. Remove the
+  connector, re-add it with Sign-in method **API key** → Send as `x-api-key`
+  (or **No sign-in** for reads). Discovery metadata lives at
+  `/.well-known/oauth-protected-resource`; `initialize`/`tools/list` need no auth.
 - “This header name isn't approved” → do not use Custom header `X-Modrinth-Token`;
   choose approved `x-api-key` (server treats it as your Modrinth token).
 - 401/token required → wrong header name, empty/expired token, or missing scope.
@@ -141,7 +144,7 @@ Accept: application/json, text/event-stream
 
 ## Install
 
-Requires Node.js 18+.
+Requires Node.js 20+.
 
 ```bash
 cd modrinth-mcp

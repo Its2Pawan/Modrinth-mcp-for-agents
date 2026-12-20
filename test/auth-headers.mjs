@@ -4,11 +4,11 @@ import handler from "../api/mcp.js";
 import { extractModrinthToken } from "../dist/modrinth.js";
 
 function assert(cond, label) { if (!cond) throw new Error(`FAIL: ${label}`); console.log(`ok - ${label}`); }
-async function get(headers) {
-  let status, body;
-  const res = { on() {}, status(c) { status = c; return this; }, json(b) { body = b; return this; }, end() { return this; } };
-  await handler({ method: "GET", headers }, res);
-  return { status, body };
+async function get(headers, method = "GET", body) {
+  let status, respBody; const respHeaders = {};
+  const res = { on() {}, setHeader(n, v) { respHeaders[n.toLowerCase()] = v; }, status(c) { status = c; return this; }, json(b) { respBody = b; return this; }, end() { return this; } };
+  await handler({ method, headers, body }, res);
+  return { status, body: respBody, headers: respHeaders };
 }
 process.env.MODRINTH_TOKEN = "";
 delete process.env.MCP_BEARER_TOKEN;
@@ -35,7 +35,10 @@ assert(r.status === 200 && r.body.writeTools === true, "endpoint x-auth-token + 
 r = await get({ authorization: "Bearer endpoint-secret" });
 assert(r.status === 200 && r.body.writeTools === false, "endpoint bearer alone is not Modrinth token");
 r = await get({ "x-api-key": "mrp_fake" });
-assert(r.status === 401, "Modrinth token alone does not bypass endpoint protection");
+assert(r.status === 200, "GET discovery works without endpoint bearer (Claude sign-in detection)");
+r = await get({ "x-api-key": "mrp_fake" }, "POST", { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "statistics", arguments: {} } });
+assert(r.status === 401, "Modrinth token alone does not bypass endpoint protection on tools/call");
+assert(/resource_metadata=/.test(r.headers["www-authenticate"] || ""), "401 carries WWW-Authenticate resource_metadata");
 delete process.env.MCP_BEARER_TOKEN;
 // Live passthrough proof: fake token in x-api-key must reach Modrinth
 // (Modrinth 401 invalid credentials), not fail locally as "Auth required".
