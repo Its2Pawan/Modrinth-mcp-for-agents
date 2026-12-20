@@ -1,0 +1,205 @@
+# modrinth-mcp
+
+Modrinth API MCP server by **Its2Pawan** — search mods, modpacks, resource packs,
+shaders and plugins on [Modrinth](https://modrinth.com) from **Claude Code**,
+**Gemini CLI**, **Muse**, or any MCP client. Node.js + TypeScript, stdio transport.
+
+API docs: https://docs.modrinth.com/api/
+
+## Tools — ALL 77 Modrinth API v2 operations (69 tools, v1.3.0)
+
+Every operation from https://docs.modrinth.com/api/ is covered. `tags` covers the
+7 tag-list operations and `follow_project` covers follow+unfollow, so 69 tools = 77 operations.
+
+**Projects:** `search_projects`, `get_project`, `get_projects`, `get_project_dependencies`,
+`check_project`, `random_projects`, `get_project_team`, `create_project`, `modify_project`,
+`patch_projects`, `delete_project`, `change_icon`, `delete_project_icon`, `upload_gallery`,
+`modify_gallery_image`, `delete_gallery_image`, `follow_project`, `schedule_project`
+
+**Versions:** `list_versions`, `get_version`, `get_versions`, `get_version_by_number`,
+`create_version`, `modify_version`, `delete_version`, `add_version_files`, `schedule_version`
+
+**Version files:** `version_by_hash`, `versions_from_hashes`, `latest_version_from_hash`,
+`latest_versions_from_hashes`, `delete_file_by_hash`
+
+**Users:** `get_user`, `get_users`, `get_me`, `get_user_projects`, `get_followed_projects`,
+`modify_user`, `change_user_icon`, `delete_user_icon`, `payout_history`, `withdraw_payout`
+
+**Notifications:** `list_notifications`, `get_notifications`, `get_notification`,
+`read_notification`, `read_notifications`, `delete_notification`, `delete_notifications`
+
+**Threads & reports:** `get_threads`, `get_thread`, `send_thread_message`,
+`delete_thread_message`, `submit_report`, `get_reports`, `get_report`,
+`get_open_reports`, `modify_report`
+
+**Teams:** `get_teams`, `get_team_members`, `add_team_member`, `modify_team_member`,
+`delete_team_member`, `join_team`, `transfer_team_ownership`
+
+**Tags & misc:** `tags` (category/loader/game_version/license/donation_platform/
+report_type/project_type/side_type), `license_text`, `statistics`, `forge_updates`
+
+Safety: public reads need no token. AUTH reads need a token. Every WRITE/DELETE
+needs a token (per-request `X-Modrinth-Token` header or `MODRINTH_TOKEN` env)
+**and** `confirm=true` after explicit user approval of that exact change.
+
+## Install
+
+Requires Node.js 18+.
+
+```bash
+cd modrinth-mcp
+npm install
+npm run build
+```
+
+## Configure
+
+### Claude Code
+
+Either run:
+
+```bash
+claude mcp add modrinth -- node /absolute/path/to/modrinth-mcp/dist/index.js
+```
+
+or put this in `.mcp.json` (project root) — see `examples/claude-code.mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "modrinth": {
+      "command": "node",
+      "args": ["/absolute/path/to/modrinth-mcp/dist/index.js"],
+      "env": { "MODRINTH_TOKEN": "" }
+    }
+  }
+}
+```
+
+### Gemini CLI
+
+Add to `~/.gemini/settings.json` — see `examples/gemini-settings.json`:
+
+```json
+{
+  "mcpServers": {
+    "modrinth": {
+      "command": "node",
+      "args": ["/absolute/path/to/modrinth-mcp/dist/index.js"],
+      "env": { "MODRINTH_TOKEN": "" },
+      "trust": false
+    }
+  }
+}
+```
+
+### Muse
+
+Same `mcpServers` block in `claude_desktop_config.json` —
+see `examples/claude-desktop-config.json`.
+
+## Auth (optional)
+
+Most Modrinth API reads need **no token**. For private data (draft projects,
+your notifications, etc.) create a personal access token in your
+[Modrinth account settings](https://modrinth.com/settings/account) and set:
+
+```bash
+MODRINTH_TOKEN=mrp_xxxxxxxxxxxxxxxxxxxx
+```
+
+in the `env` block of your MCP config. Never commit a real token to git.
+
+Other env vars:
+
+- `MODRINTH_USER_AGENT` — override the User-Agent header
+  (default `Its2Pawan/modrinth-mcp/1.0.0`; Modrinth requires a unique one).
+- `MODRINTH_API_BASE` — override API base (default `https://api.modrinth.com/v2`,
+  staging: `https://staging-api.modrinth.com/v2`).
+
+Rate limit: 300 requests/minute per IP (Modrinth policy).
+
+## Example prompts
+
+- "Search Modrinth for performance mods for Fabric 1.21.1"
+- "Get the latest Sodium version for 1.21.1 and give me the download URL"
+- "Which mod is this jar? sha1 = abc123…"
+- "List all projects by user jellysquid3"
+- "What loaders does Modrinth support?"
+
+## Test
+
+```bash
+npm test
+```
+
+Runs an MCP smoke test: `initialize`, `tools/list`, and a live
+`search_projects` call against the real Modrinth API.
+
+## License
+
+MIT. Not affiliated with Modrinth. Modrinth data belongs to its respective owners.
+
+## Write tools (edit / upload own projects)
+
+`create_project`, `modify_project`, `create_version` (upload jar/zip/mrpack from local `file_paths`),
+`modify_version`, `add_version_files`, `upload_gallery`, `change_icon`, `follow_project`,
+`list_notifications`, `delete_notification`.
+
+Safety: every write needs a Modrinth token **and** `confirm=true` (only after the user
+explicitly approves that exact change). Token scopes must match the action
+(e.g. PROJECT_CREATE, PROJECT_WRITE, VERSION_CREATE, VERSION_WRITE, USER_READ).
+
+## Vercel hosting (HTTP MCP)
+
+Deploy this folder on Vercel — endpoint is `POST https://<your-app>.vercel.app/api/mcp`
+(also `/mcp`). `vercel.json` builds automatically.
+
+```bash
+npm i -g vercel
+vercel deploy --prod
+```
+
+### Token auth — per-request (recommended, server stores nothing)
+
+Each user sends **their own** Modrinth token on every request:
+
+```
+X-Modrinth-Token: mrp_xxxxxxxxxxxxxxxxxxxx
+```
+
+The server only forwards it to Modrinth for that request (AsyncLocalStorage context) —
+it is never stored, logged, or shared between users. Without it, read tools still work
+and write tools are blocked.
+
+Optional env vars (Vercel → Project → Settings → Environment Variables):
+
+- `MODRINTH_TOKEN` — fallback token if a request sends no `X-Modrinth-Token`.
+- `MCP_BEARER_TOKEN` — protect the endpoint itself; clients must send
+  `Authorization: Bearer <value>`.
+
+Client config example (Claude Code):
+
+```bash
+claude mcp add --transport http modrinth https://<your-app>.vercel.app/api/mcp \
+  --header "X-Modrinth-Token: mrp_xxxx" \
+  --header "Authorization: Bearer <MCP_BEARER_TOKEN>"
+```
+
+Note: file upload tools (`create_version` etc.) read local file paths, so they work in
+stdio/local mode. On Vercel there is no local disk access to user files — use the hosted
+endpoint for reads + metadata edits, local stdio for jar uploads.
+
+## Hosted guide (Vercel)
+
+Same Vercel project hosts the agent tools guide — no extra deploy:
+
+- `/` — landing page + connect instructions
+- `/guide` — all 69 tools: description, parameters, auth level, copy-ready examples, search/filter
+- `/llms.txt` — machine-readable agent guide
+- `/tools.json` — full tool schemas as JSON
+- `POST /mcp` — the MCP endpoint itself
+
+Deploy: `vercel deploy --prod` (or import the folder in Vercel). Optional env:
+`MCP_BEARER_TOKEN` (endpoint protection). Users send their own Modrinth token
+per-request via `X-Modrinth-Token` header — never stored.
