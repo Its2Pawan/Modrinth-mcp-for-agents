@@ -127,6 +127,16 @@ Rate limit: 300 requests/minute per IP (Modrinth policy).
 - "List all projects by user jellysquid3"
 - "What loaders does Modrinth support?"
 
+## Regenerate the guide
+
+After changing tools, rebuild and regenerate the hosted guide from the live
+`tools/list` so it never drifts from the server:
+
+```bash
+npm run build
+node scripts/generate-guide.mjs
+```
+
 ## Test
 
 ```bash
@@ -152,8 +162,8 @@ explicitly approves that exact change). Token scopes must match the action
 
 ## Vercel hosting (HTTP MCP)
 
-Deploy this folder on Vercel — endpoint is `POST https://<your-app>.vercel.app/api/mcp`
-(also `/mcp`). `vercel.json` builds automatically.
+Live demo: **https://modrinthmcp.vercel.app/guide** — endpoint is `POST https://modrinthmcp.vercel.app/mcp`
+(also `/api/mcp`). To self-host, deploy this folder on Vercel; `vercel.json` builds automatically.
 
 ```bash
 npm i -g vercel
@@ -181,7 +191,7 @@ Optional env vars (Vercel → Project → Settings → Environment Variables):
 Client config example (Claude Code):
 
 ```bash
-claude mcp add --transport http modrinth https://<your-app>.vercel.app/api/mcp \
+claude mcp add --transport http modrinth https://modrinthmcp.vercel.app/mcp \
   --header "X-Modrinth-Token: mrp_xxxx" \
   --header "Authorization: Bearer <MCP_BEARER_TOKEN>"
 ```
@@ -195,7 +205,7 @@ endpoint for reads + metadata edits, local stdio for jar uploads.
 Same Vercel project hosts the agent tools guide — no extra deploy:
 
 - `/` — landing page + connect instructions
-- `/guide` — all 69 tools: description, parameters, auth level, copy-ready examples, search/filter
+- `/guide` — all 69 tools (24 READ, 11 AUTH, 34 WRITE): description, parameters, auth level, copy-ready examples, search/filter with live counts
 - `/llms.txt` — machine-readable agent guide
 - `/tools.json` — full tool schemas as JSON
 - `POST /mcp` — the MCP endpoint itself

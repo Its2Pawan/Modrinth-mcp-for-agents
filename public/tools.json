@@ -2,6 +2,12 @@
   "name": "modrinth-mcp",
   "version": "1.3.0",
   "by": "Its2Pawan",
+  "site": "https://modrinthmcp.vercel.app",
+  "counts": {
+    "READ": 24,
+    "AUTH": 11,
+    "WRITE": 34
+  },
   "tools": [
     {
       "name": "search_projects",
@@ -50,9 +56,6 @@
           }
         }
       },
-      "execution": {
-        "taskSupport": "forbidden"
-      },
       "category": "Projects",
       "kind": "READ",
       "example": {
@@ -88,9 +91,6 @@
         "required": [
           "id_or_slug"
         ]
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Projects",
       "kind": "READ",
@@ -133,9 +133,6 @@
           "id_or_slug"
         ]
       },
-      "execution": {
-        "taskSupport": "forbidden"
-      },
       "category": "Versions",
       "kind": "READ",
       "example": {
@@ -164,9 +161,6 @@
         "required": [
           "id"
         ]
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Versions",
       "kind": "READ",
@@ -199,9 +193,6 @@
           "hash"
         ]
       },
-      "execution": {
-        "taskSupport": "forbidden"
-      },
       "category": "Version files",
       "kind": "READ",
       "example": {
@@ -226,9 +217,6 @@
           "id_or_username"
         ]
       },
-      "execution": {
-        "taskSupport": "forbidden"
-      },
       "category": "Users",
       "kind": "READ",
       "example": {
@@ -251,9 +239,6 @@
         "required": [
           "id_or_username"
         ]
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Users",
       "kind": "READ",
@@ -288,9 +273,6 @@
           "type"
         ]
       },
-      "execution": {
-        "taskSupport": "forbidden"
-      },
       "category": "Tags & misc",
       "kind": "READ",
       "example": {
@@ -305,9 +287,6 @@
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
         "properties": {}
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Tags & misc",
       "kind": "READ",
@@ -330,6 +309,7 @@
             "description": "Modrinth API data object; see docs.modrinth.com/api"
           },
           "icon_path": {
+            "description": "Optional local icon image path (stdio/local mode only)",
             "type": "string"
           },
           "confirm": {
@@ -341,9 +321,6 @@
           "data",
           "confirm"
         ]
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Projects",
       "kind": "WRITE",
@@ -373,7 +350,8 @@
         "type": "object",
         "properties": {
           "id_or_slug": {
-            "type": "string"
+            "type": "string",
+            "description": "Project ID or slug"
           },
           "data": {
             "type": "object",
@@ -393,9 +371,6 @@
           "data",
           "confirm"
         ]
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Projects",
       "kind": "WRITE",
@@ -428,7 +403,8 @@
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "description": "Local file paths to upload (stdio/local mode only)"
           },
           "confirm": {
             "type": "boolean",
@@ -440,9 +416,6 @@
           "file_paths",
           "confirm"
         ]
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Versions",
       "kind": "WRITE",
@@ -476,7 +449,8 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "description": "Version ID (8-character)"
           },
           "data": {
             "type": "object",
@@ -497,9 +471,6 @@
           "confirm"
         ]
       },
-      "execution": {
-        "taskSupport": "forbidden"
-      },
       "category": "Versions",
       "kind": "WRITE",
       "example": {
@@ -519,16 +490,19 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "description": "Version ID (8-character)"
           },
           "file_paths": {
             "minItems": 1,
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "description": "Local file paths to upload (stdio/local mode only)"
           },
           "file_types": {
+            "description": "Optional file type per file, e.g. sources, dev, javadoc, resource-pack",
             "type": "array",
             "items": {
               "type": "string"
@@ -544,9 +518,6 @@
           "file_paths",
           "confirm"
         ]
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Versions",
       "kind": "WRITE",
@@ -567,21 +538,27 @@
         "type": "object",
         "properties": {
           "id_or_slug": {
-            "type": "string"
+            "type": "string",
+            "description": "Project ID or slug"
           },
           "file_path": {
-            "type": "string"
+            "type": "string",
+            "description": "Local image path (stdio/local mode only)"
           },
           "featured": {
+            "description": "Feature this image in the gallery",
             "type": "boolean"
           },
           "title": {
+            "description": "Gallery image title",
             "type": "string"
           },
           "description": {
+            "description": "Gallery image description",
             "type": "string"
           },
           "ordering": {
+            "description": "Display order in the gallery",
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
@@ -596,9 +573,6 @@
           "file_path",
           "confirm"
         ]
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Projects",
       "kind": "WRITE",
@@ -617,10 +591,12 @@
         "type": "object",
         "properties": {
           "id_or_slug": {
-            "type": "string"
+            "type": "string",
+            "description": "Project ID or slug"
           },
           "file_path": {
-            "type": "string"
+            "type": "string",
+            "description": "Local image path (stdio/local mode only)"
           },
           "confirm": {
             "type": "boolean",
@@ -632,9 +608,6 @@
           "file_path",
           "confirm"
         ]
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Projects",
       "kind": "WRITE",
@@ -653,10 +626,12 @@
         "type": "object",
         "properties": {
           "id_or_slug": {
-            "type": "string"
+            "type": "string",
+            "description": "Project ID or slug"
           },
           "follow": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "true to follow, false to unfollow"
           },
           "confirm": {
             "type": "boolean",
@@ -668,9 +643,6 @@
           "follow",
           "confirm"
         ]
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Projects",
       "kind": "WRITE",
@@ -689,15 +661,13 @@
         "type": "object",
         "properties": {
           "user_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Your Modrinth user ID"
           }
         },
         "required": [
           "user_id"
         ]
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Notifications",
       "kind": "AUTH",
@@ -714,7 +684,8 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "description": "Notification ID"
           },
           "confirm": {
             "type": "boolean",
@@ -725,9 +696,6 @@
           "id",
           "confirm"
         ]
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Notifications",
       "kind": "WRITE",
@@ -749,15 +717,13 @@
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "description": "List of IDs (or slugs/usernames where the tool accepts them)"
           }
         },
         "required": [
           "ids"
         ]
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Projects",
       "kind": "READ",
@@ -785,9 +751,6 @@
           "id_or_slug"
         ]
       },
-      "execution": {
-        "taskSupport": "forbidden"
-      },
       "category": "Projects",
       "kind": "READ",
       "example": {
@@ -811,9 +774,6 @@
           "id_or_slug"
         ]
       },
-      "execution": {
-        "taskSupport": "forbidden"
-      },
       "category": "Projects",
       "kind": "READ",
       "example": {
@@ -829,14 +789,12 @@
         "type": "object",
         "properties": {
           "count": {
+            "description": "How many random projects (default 10, max 100)",
             "type": "integer",
             "minimum": 1,
             "maximum": 100
           }
         }
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Projects",
       "kind": "READ",
@@ -861,9 +819,6 @@
           "id_or_slug"
         ]
       },
-      "execution": {
-        "taskSupport": "forbidden"
-      },
       "category": "Projects",
       "kind": "READ",
       "example": {
@@ -883,7 +838,8 @@
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "description": "List of IDs (or slugs/usernames where the tool accepts them)"
           },
           "data": {
             "type": "object",
@@ -903,9 +859,6 @@
           "data",
           "confirm"
         ]
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Projects",
       "kind": "WRITE",
@@ -939,9 +892,6 @@
           "confirm"
         ]
       },
-      "execution": {
-        "taskSupport": "forbidden"
-      },
       "category": "Projects",
       "kind": "WRITE",
       "example": {
@@ -970,9 +920,6 @@
           "id_or_slug",
           "confirm"
         ]
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Projects",
       "kind": "WRITE",
@@ -1012,9 +959,6 @@
           "confirm"
         ]
       },
-      "execution": {
-        "taskSupport": "forbidden"
-      },
       "category": "Projects",
       "kind": "WRITE",
       "example": {
@@ -1036,7 +980,8 @@
             "description": "Project ID or slug"
           },
           "url": {
-            "type": "string"
+            "type": "string",
+            "description": "Gallery image URL to delete"
           },
           "confirm": {
             "type": "boolean",
@@ -1048,9 +993,6 @@
           "url",
           "confirm"
         ]
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Projects",
       "kind": "WRITE",
@@ -1091,9 +1033,6 @@
           "confirm"
         ]
       },
-      "execution": {
-        "taskSupport": "forbidden"
-      },
       "category": "Projects",
       "kind": "WRITE",
       "example": {
@@ -1115,15 +1054,13 @@
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "description": "List of IDs (or slugs/usernames where the tool accepts them)"
           }
         },
         "required": [
           "ids"
         ]
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Versions",
       "kind": "READ",
@@ -1147,16 +1084,14 @@
             "description": "Project ID or slug"
           },
           "version": {
-            "type": "string"
+            "type": "string",
+            "description": "Version ID or version number, e.g. 1.0.0"
           }
         },
         "required": [
           "id_or_slug",
           "version"
         ]
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Versions",
       "kind": "READ",
@@ -1175,7 +1110,7 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "ID"
+            "description": "Modrinth ID (8-character)"
           },
           "confirm": {
             "type": "boolean",
@@ -1186,9 +1121,6 @@
           "id",
           "confirm"
         ]
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Versions",
       "kind": "WRITE",
@@ -1207,7 +1139,7 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "ID"
+            "description": "Modrinth ID (8-character)"
           },
           "data": {
             "type": "object",
@@ -1228,9 +1160,6 @@
           "confirm"
         ]
       },
-      "execution": {
-        "taskSupport": "forbidden"
-      },
       "category": "Versions",
       "kind": "WRITE",
       "example": {
@@ -1242,7 +1171,7 @@
     {
       "name": "versions_from_hashes",
       "title": "Versions from hashes",
-      "description": "WRITE (token + confirm=true required). Identify many files by hash at once. (POST read; confirm still required as it is a POST.)",
+      "description": "Identify many files by hash at once. Public read (POST lookup, no token needed).",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -1252,51 +1181,46 @@
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "description": "List of file hashes (hex)"
           },
           "algorithm": {
+            "description": "Hash algorithm (default sha1)",
             "type": "string",
             "enum": [
               "sha1",
               "sha512"
             ]
-          },
-          "confirm": {
-            "type": "boolean",
-            "description": "Must be true only after user explicitly approves this exact write"
           }
         },
         "required": [
-          "hashes",
-          "confirm"
+          "hashes"
         ]
       },
-      "execution": {
-        "taskSupport": "forbidden"
-      },
       "category": "Version files",
-      "kind": "WRITE",
+      "kind": "READ",
       "example": {
         "hashes": [
           "SHA1_1",
           "SHA1_2"
         ],
-        "algorithm": "sha1",
-        "confirm": true
+        "algorithm": "sha1"
       }
     },
     {
       "name": "latest_version_from_hash",
       "title": "Latest version from hash",
-      "description": "WRITE (token + confirm=true required). Newest version for a file hash, filtered by loaders/game_versions.",
+      "description": "Newest version for a file hash, filtered by loaders/game_versions. Public read (POST lookup, no token needed).",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
         "properties": {
           "hash": {
-            "type": "string"
+            "type": "string",
+            "description": "File hash (hex)"
           },
           "algorithm": {
+            "description": "Hash algorithm (default sha1)",
             "type": "string",
             "enum": [
               "sha1",
@@ -1304,32 +1228,26 @@
             ]
           },
           "loaders": {
+            "description": "Loaders to filter by, e.g. ['fabric','forge','paper']",
             "type": "array",
             "items": {
               "type": "string"
             }
           },
           "game_versions": {
+            "description": "Game versions to filter by, e.g. ['1.21.1']",
             "type": "array",
             "items": {
               "type": "string"
             }
-          },
-          "confirm": {
-            "type": "boolean",
-            "description": "Must be true only after user explicitly approves this exact write"
           }
         },
         "required": [
-          "hash",
-          "confirm"
+          "hash"
         ]
       },
-      "execution": {
-        "taskSupport": "forbidden"
-      },
       "category": "Version files",
-      "kind": "WRITE",
+      "kind": "READ",
       "example": {
         "hash": "SHA1_OF_JAR",
         "loaders": [
@@ -1337,14 +1255,13 @@
         ],
         "game_versions": [
           "1.21.1"
-        ],
-        "confirm": true
+        ]
       }
     },
     {
       "name": "latest_versions_from_hashes",
       "title": "Latest versions from hashes",
-      "description": "WRITE (token + confirm=true required). Newest versions for many file hashes, filtered by loaders/game_versions.",
+      "description": "Newest versions for many file hashes, filtered by loaders/game_versions. Public read (POST lookup, no token needed).",
       "inputSchema": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
@@ -1354,9 +1271,11 @@
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "description": "List of file hashes (hex)"
           },
           "algorithm": {
+            "description": "Hash algorithm (default sha1)",
             "type": "string",
             "enum": [
               "sha1",
@@ -1364,32 +1283,26 @@
             ]
           },
           "loaders": {
+            "description": "Loaders to filter by, e.g. ['fabric','forge','paper']",
             "type": "array",
             "items": {
               "type": "string"
             }
           },
           "game_versions": {
+            "description": "Game versions to filter by, e.g. ['1.21.1']",
             "type": "array",
             "items": {
               "type": "string"
             }
-          },
-          "confirm": {
-            "type": "boolean",
-            "description": "Must be true only after user explicitly approves this exact write"
           }
         },
         "required": [
-          "hashes",
-          "confirm"
+          "hashes"
         ]
       },
-      "execution": {
-        "taskSupport": "forbidden"
-      },
       "category": "Version files",
-      "kind": "WRITE",
+      "kind": "READ",
       "example": {
         "hashes": [
           "SHA1_1"
@@ -1399,8 +1312,7 @@
         ],
         "game_versions": [
           "1.21.1"
-        ],
-        "confirm": true
+        ]
       }
     },
     {
@@ -1412,9 +1324,11 @@
         "type": "object",
         "properties": {
           "hash": {
-            "type": "string"
+            "type": "string",
+            "description": "File hash (hex)"
           },
           "algorithm": {
+            "description": "Hash algorithm (default sha1)",
             "type": "string",
             "enum": [
               "sha1",
@@ -1430,9 +1344,6 @@
           "hash",
           "confirm"
         ]
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Version files",
       "kind": "WRITE",
@@ -1454,15 +1365,13 @@
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "description": "List of IDs (or slugs/usernames where the tool accepts them)"
           }
         },
         "required": [
           "ids"
         ]
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Users",
       "kind": "READ",
@@ -1480,9 +1389,6 @@
         "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
         "properties": {}
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Users",
       "kind": "AUTH",
@@ -1504,9 +1410,6 @@
         "required": [
           "id_or_username"
         ]
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Users",
       "kind": "AUTH",
@@ -1545,9 +1448,6 @@
           "confirm"
         ]
       },
-      "execution": {
-        "taskSupport": "forbidden"
-      },
       "category": "Users",
       "kind": "WRITE",
       "example": {
@@ -1569,7 +1469,8 @@
             "description": "User ID or username"
           },
           "file_path": {
-            "type": "string"
+            "type": "string",
+            "description": "Local file path (stdio/local mode only; hosted endpoint cannot read your disk)"
           },
           "confirm": {
             "type": "boolean",
@@ -1581,9 +1482,6 @@
           "file_path",
           "confirm"
         ]
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Users",
       "kind": "WRITE",
@@ -1615,9 +1513,6 @@
           "confirm"
         ]
       },
-      "execution": {
-        "taskSupport": "forbidden"
-      },
       "category": "Users",
       "kind": "WRITE",
       "example": {
@@ -1641,9 +1536,6 @@
         "required": [
           "id_or_username"
         ]
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Users",
       "kind": "AUTH",
@@ -1681,9 +1573,6 @@
           "confirm"
         ]
       },
-      "execution": {
-        "taskSupport": "forbidden"
-      },
       "category": "Users",
       "kind": "WRITE",
       "example": {
@@ -1704,15 +1593,13 @@
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "description": "List of IDs (or slugs/usernames where the tool accepts them)"
           }
         },
         "required": [
           "ids"
         ]
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Notifications",
       "kind": "AUTH",
@@ -1732,15 +1619,12 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "ID"
+            "description": "Modrinth ID (8-character)"
           }
         },
         "required": [
           "id"
         ]
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Notifications",
       "kind": "AUTH",
@@ -1758,7 +1642,7 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "ID"
+            "description": "Modrinth ID (8-character)"
           },
           "confirm": {
             "type": "boolean",
@@ -1769,9 +1653,6 @@
           "id",
           "confirm"
         ]
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Notifications",
       "kind": "WRITE",
@@ -1793,7 +1674,8 @@
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "description": "List of IDs (or slugs/usernames where the tool accepts them)"
           },
           "confirm": {
             "type": "boolean",
@@ -1804,9 +1686,6 @@
           "ids",
           "confirm"
         ]
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Notifications",
       "kind": "WRITE",
@@ -1830,7 +1709,8 @@
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "description": "List of IDs (or slugs/usernames where the tool accepts them)"
           },
           "confirm": {
             "type": "boolean",
@@ -1841,9 +1721,6 @@
           "ids",
           "confirm"
         ]
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Notifications",
       "kind": "WRITE",
@@ -1867,15 +1744,13 @@
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "description": "List of IDs (or slugs/usernames where the tool accepts them)"
           }
         },
         "required": [
           "ids"
         ]
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Threads & reports",
       "kind": "AUTH",
@@ -1895,15 +1770,12 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "ID"
+            "description": "Modrinth ID (8-character)"
           }
         },
         "required": [
           "id"
         ]
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Threads & reports",
       "kind": "AUTH",
@@ -1921,7 +1793,7 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "ID"
+            "description": "Modrinth ID (8-character)"
           },
           "data": {
             "type": "object",
@@ -1941,9 +1813,6 @@
           "data",
           "confirm"
         ]
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Threads & reports",
       "kind": "WRITE",
@@ -1965,7 +1834,7 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "ID"
+            "description": "Modrinth ID (8-character)"
           },
           "confirm": {
             "type": "boolean",
@@ -1976,9 +1845,6 @@
           "id",
           "confirm"
         ]
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Threads & reports",
       "kind": "WRITE",
@@ -2013,9 +1879,6 @@
           "confirm"
         ]
       },
-      "execution": {
-        "taskSupport": "forbidden"
-      },
       "category": "Threads & reports",
       "kind": "WRITE",
       "example": {
@@ -2041,15 +1904,13 @@
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "description": "List of IDs (or slugs/usernames where the tool accepts them)"
           }
         },
         "required": [
           "ids"
         ]
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Threads & reports",
       "kind": "AUTH",
@@ -2069,15 +1930,12 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "ID"
+            "description": "Modrinth ID (8-character)"
           }
         },
         "required": [
           "id"
         ]
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Threads & reports",
       "kind": "AUTH",
@@ -2094,19 +1952,18 @@
         "type": "object",
         "properties": {
           "count": {
+            "description": "How many reports to return",
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
           "offset": {
+            "description": "Pagination offset",
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           }
         }
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Threads & reports",
       "kind": "AUTH",
@@ -2122,7 +1979,7 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "ID"
+            "description": "Modrinth ID (8-character)"
           },
           "data": {
             "type": "object",
@@ -2142,9 +1999,6 @@
           "data",
           "confirm"
         ]
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Threads & reports",
       "kind": "WRITE",
@@ -2167,15 +2021,13 @@
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "description": "List of IDs (or slugs/usernames where the tool accepts them)"
           }
         },
         "required": [
           "ids"
         ]
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Teams",
       "kind": "READ",
@@ -2195,15 +2047,12 @@
         "properties": {
           "team_id": {
             "type": "string",
-            "description": "ID"
+            "description": "Modrinth ID (8-character)"
           }
         },
         "required": [
           "team_id"
         ]
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Teams",
       "kind": "READ",
@@ -2221,7 +2070,7 @@
         "properties": {
           "team_id": {
             "type": "string",
-            "description": "ID"
+            "description": "Modrinth ID (8-character)"
           },
           "data": {
             "type": "object",
@@ -2241,9 +2090,6 @@
           "data",
           "confirm"
         ]
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Teams",
       "kind": "WRITE",
@@ -2266,11 +2112,11 @@
         "properties": {
           "team_id": {
             "type": "string",
-            "description": "ID"
+            "description": "Modrinth ID (8-character)"
           },
           "user_id": {
             "type": "string",
-            "description": "ID"
+            "description": "Modrinth ID (8-character)"
           },
           "data": {
             "type": "object",
@@ -2291,9 +2137,6 @@
           "data",
           "confirm"
         ]
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Teams",
       "kind": "WRITE",
@@ -2314,11 +2157,11 @@
         "properties": {
           "team_id": {
             "type": "string",
-            "description": "ID"
+            "description": "Modrinth ID (8-character)"
           },
           "user_id": {
             "type": "string",
-            "description": "ID"
+            "description": "Modrinth ID (8-character)"
           },
           "confirm": {
             "type": "boolean",
@@ -2330,9 +2173,6 @@
           "user_id",
           "confirm"
         ]
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Teams",
       "kind": "WRITE",
@@ -2352,7 +2192,7 @@
         "properties": {
           "team_id": {
             "type": "string",
-            "description": "ID"
+            "description": "Modrinth ID (8-character)"
           },
           "confirm": {
             "type": "boolean",
@@ -2363,9 +2203,6 @@
           "team_id",
           "confirm"
         ]
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Teams",
       "kind": "WRITE",
@@ -2384,7 +2221,7 @@
         "properties": {
           "team_id": {
             "type": "string",
-            "description": "ID"
+            "description": "Modrinth ID (8-character)"
           },
           "data": {
             "type": "object",
@@ -2405,9 +2242,6 @@
           "confirm"
         ]
       },
-      "execution": {
-        "taskSupport": "forbidden"
-      },
       "category": "Teams",
       "kind": "WRITE",
       "example": {
@@ -2425,15 +2259,13 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "description": "SPDX license ID, e.g. MIT"
           }
         },
         "required": [
           "id"
         ]
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Tags & misc",
       "kind": "READ",
@@ -2457,9 +2289,6 @@
         "required": [
           "id_or_slug"
         ]
-      },
-      "execution": {
-        "taskSupport": "forbidden"
       },
       "category": "Tags & misc",
       "kind": "READ",
