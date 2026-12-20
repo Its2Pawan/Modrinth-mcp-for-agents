@@ -3,7 +3,7 @@
     "modrinth": {
       "httpUrl": "https://modrinthmcp.vercel.app/mcp",
       "headers": {
-        "X-Modrinth-Token": "YOUR_OWN_MODRINTH_TOKEN"
+        "x-api-key": "YOUR_OWN_MODRINTH_TOKEN"
       },
       "trust": false
     }

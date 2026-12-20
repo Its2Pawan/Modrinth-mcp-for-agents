@@ -2,15 +2,15 @@
 
 Live guide: https://modrinthmcp.vercel.app/guide
 MCP endpoint: POST https://modrinthmcp.vercel.app/mcp (also /api/mcp). Public READ tools (24) need no token.
-AUTH (11) and WRITE (34) tools: send your own Modrinth token per-request in the `X-Modrinth-Token: <token>` header (never stored or logged), or set MODRINTH_TOKEN for local stdio.
+AUTH (11) and WRITE (34) tools: send your own Modrinth token per-request in the `x-api-key: <token>` header (also accepted: api-key, x-api-token, x-auth-token, Authorization raw/Bearer, legacy X-Modrinth-Token; never stored or logged), or set MODRINTH_TOKEN for local stdio.
 Every WRITE/DELETE also needs confirm=true, only after explicit user approval of that exact change. Never invent IDs; search/get first. Rate limit about 300/min per IP.
 File-upload tools read local paths and work in local stdio mode; the hosted endpoint supports reads and metadata edits.
 
 ## Connect
-- Claude app custom connector: Server URL https://modrinthmcp.vercel.app/mcp, Name Modrinthmcp MCP, Sign-in method API key, Custom header name X-Modrinth-Token, value = user's own Modrinth token only (no Bearer prefix). No sign-in = READ tools only. Do not use OAuth/Bearer/x-api-key for Modrinth token.
-- Claude Code hosted: claude mcp add --transport http modrinth https://modrinthmcp.vercel.app/mcp --header "X-Modrinth-Token: YOUR_OWN_MODRINTH_TOKEN"
-- Gemini CLI hosted: gemini mcp add --transport http --scope user --header "X-Modrinth-Token: YOUR_OWN_MODRINTH_TOKEN" modrinth https://modrinthmcp.vercel.app/mcp ; settings.json uses httpUrl (not url) + headers + trust:false.
-- Cursor: .cursor/mcp.json or ~/.cursor/mcp.json with url https://modrinthmcp.vercel.app/mcp and headers X-Modrinth-Token.
+- Claude app custom connector: Server URL https://modrinthmcp.vercel.app/mcp, Name Modrinthmcp MCP, Sign-in method API key, Send as x-api-key (Claude-approved; Custom header X-Modrinth-Token is rejected as not approved), value = user's own Modrinth token only (no Bearer prefix). No sign-in = READ tools only.
+- Claude Code hosted: claude mcp add --transport http modrinth https://modrinthmcp.vercel.app/mcp --header "x-api-key: YOUR_OWN_MODRINTH_TOKEN"
+- Gemini CLI hosted: gemini mcp add --transport http --scope user --header "x-api-key: YOUR_OWN_MODRINTH_TOKEN" modrinth https://modrinthmcp.vercel.app/mcp ; settings.json uses httpUrl (not url) + headers + trust:false.
+- Cursor: .cursor/mcp.json or ~/.cursor/mcp.json with url https://modrinthmcp.vercel.app/mcp and headers x-api-key.
 - Local stdio: node dist/index.js with env MODRINTH_TOKEN; required for local file uploads.
 - Verify: ask agent to search Modrinth for Sodium; check tools list contains 69 tools.
 
