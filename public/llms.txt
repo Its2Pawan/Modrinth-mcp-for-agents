@@ -1,0 +1,92 @@
+# modrinth-mcp — Agent Tools Guide (by Its2Pawan)
+
+MCP endpoint: POST /mcp (or /api/mcp). Public reads need no token.
+AUTH/WRITE tools: send user's own Modrinth token per-request header `X-Modrinth-Token: <token>` (never stored/logged), or MODRINTH_TOKEN env for local stdio.
+Every WRITE/DELETE also needs confirm=true only after explicit user approval of that exact change. Never invent IDs; search/get first. Rate limit ~300/min per IP.
+
+## Tools (69)
+
+### Projects
+- `search_projects` [READ] Search Modrinth projects (mods, modpacks, resource packs, shaders, plugins, datapacks). Facets filter results, e.g. [["project_type:mod"],["categories:fabric"],["versions:1.21.1"]]. Facet groups are ANDed, values inside a group are ORed. Example: {"query": "sodium", "facets": [["project_type:mod"], ["categories:fabric"], ["versions:1.21.1"]], "index": "downloads", "limit": 10}
+- `get_project` [READ] Get full details of one Modrinth project by its ID (8-char) or slug, e.g. 'sodium' or 'AANobbMI'. Example: {"id_or_slug": "sodium"}
+- `get_projects` [READ] Get many projects by IDs/slugs at once. Example: {"ids": ["sodium", "lithium"]}
+- `get_project_dependencies` [READ] All dependencies of a project (projects + versions). Example: {"id_or_slug": "sodium"}
+- `check_project` [READ] Check if a project ID/slug exists and is valid. Example: {"id_or_slug": "sodium"}
+- `random_projects` [READ] Get random projects. Example: {"count": 5}
+- `get_project_team` [READ] Members of a project's team. Example: {"id_or_slug": "sodium"}
+- `create_project` [WRITE] WRITE. Create own project. data needs slug,title,description,body,categories,client_side,server_side,project_type,license_id etc. Optional local icon_path. Example: {"data": {"slug": "my-mod", "title": "My Mod", "description": "Short summary", "body": "# My Mod", "categories": ["utility"], "client_side": "required", "server_side": "optional", "project_type": "mod", "license_id": "MIT"}, "confirm": true}
+- `modify_project` [WRITE] WRITE. Edit own project fields (title, description, body, categories, license, links, requested_status...). Example: {"id_or_slug": "my-mod", "data": {"description": "New summary"}, "confirm": true}
+- `patch_projects` [WRITE] WRITE (token + confirm=true required). Edit many own projects with same fields. Example: {"ids": ["VALUE"], "data": {}, "confirm": true}
+- `delete_project` [WRITE] WRITE (token + confirm=true required). DELETE own project permanently. Example: {"id_or_slug": "ID_OR_SLUG", "confirm": true}
+- `change_icon` [WRITE] WRITE. Upload local image as own project icon. Example: {"id_or_slug": "ID_OR_SLUG", "file_path": "FILE_PATH", "confirm": true}
+- `delete_project_icon` [WRITE] WRITE (token + confirm=true required). Remove own project icon. Example: {"id_or_slug": "ID_OR_SLUG", "confirm": true}
+- `upload_gallery` [WRITE] WRITE. Upload local image to own project gallery. Example: {"id_or_slug": "ID_OR_SLUG", "file_path": "FILE_PATH", "confirm": true}
+- `modify_gallery_image` [WRITE] WRITE (token + confirm=true required). Edit gallery image metadata (url required in data: url, featured, title, description, ordering). Example: {"id_or_slug": "ID_OR_SLUG", "data": {}, "confirm": true}
+- `delete_gallery_image` [WRITE] WRITE (token + confirm=true required). Delete gallery image by its URL. Example: {"id_or_slug": "ID_OR_SLUG", "url": "URL", "confirm": true}
+- `follow_project` [WRITE] WRITE. follow=true follow, false unfollow. Example: {"id_or_slug": "sodium", "follow": true, "confirm": true}
+- `schedule_project` [WRITE] WRITE (token + confirm=true required). Schedule a project status change (data: time, requested_status). Example: {"id_or_slug": "ID_OR_SLUG", "data": {}, "confirm": true}
+
+### Versions
+- `list_versions` [READ] List versions/files of a Modrinth project, optionally filtered by loaders and game versions. Each version includes downloadable files with URLs and hashes. Example: {"id_or_slug": "sodium", "loaders": ["fabric"], "game_versions": ["1.21.1"]}
+- `get_version` [READ] Get one version by its version ID, including files and dependencies. Example: {"id": "VERSION_ID"}
+- `get_versions` [READ] Get many versions by IDs at once. Example: {"ids": ["VERSION_ID_1", "VERSION_ID_2"]}
+- `get_version_by_number` [READ] Get a project version by version ID or version number. Example: {"id_or_slug": "sodium", "version": "mc1.21.1-0.6.0"}
+- `create_version` [WRITE] WRITE. Upload version files from local paths. data needs project_id,name,version_number,game_versions,loaders,version_type,dependencies,changelog. Example: {"data": {"project_id": "PROJECT_ID", "name": "1.0.0", "version_number": "1.0.0", "game_versions": ["1.21.1"], "loaders": ["fabric"], "version_type": "release", "dependencies": [], "changelog": "First release"}, "file_paths": ["/path/to/my-mod.jar"], "confirm": true}
+- `modify_version` [WRITE] WRITE. Edit own version metadata. Example: {"id": "VERSION_ID", "data": {"version_type": "beta"}, "confirm": true}
+- `delete_version` [WRITE] WRITE (token + confirm=true required). DELETE own version permanently. Example: {"id": "ID", "confirm": true}
+- `add_version_files` [WRITE] WRITE. Upload extra files (sources/dev/javadoc/resource pack) to own version. Example: {"id": "ID", "file_paths": ["VALUE"], "confirm": true}
+- `schedule_version` [WRITE] WRITE (token + confirm=true required). Schedule a version status change (data: time, requested_status). Example: {"id": "ID", "data": {}, "confirm": true}
+
+### Version files
+- `version_by_hash` [READ] Identify which Modrinth version a file belongs to, using its SHA-1 or SHA-512 hash. Useful to check what mod jar a user has. Example: {"hash": "SHA1_OF_JAR", "algorithm": "sha1"}
+- `versions_from_hashes` [WRITE] WRITE (token + confirm=true required). Identify many files by hash at once. (POST read; confirm still required as it is a POST.) Example: {"hashes": ["SHA1_1", "SHA1_2"], "algorithm": "sha1", "confirm": true}
+- `latest_version_from_hash` [WRITE] WRITE (token + confirm=true required). Newest version for a file hash, filtered by loaders/game_versions. Example: {"hash": "SHA1_OF_JAR", "loaders": ["fabric"], "game_versions": ["1.21.1"], "confirm": true}
+- `latest_versions_from_hashes` [WRITE] WRITE (token + confirm=true required). Newest versions for many file hashes, filtered by loaders/game_versions. Example: {"hashes": ["SHA1_1"], "loaders": ["fabric"], "game_versions": ["1.21.1"], "confirm": true}
+- `delete_file_by_hash` [WRITE] WRITE (token + confirm=true required). DELETE a version file by its hash. Example: {"hash": "HASH", "confirm": true}
+
+### Users
+- `get_user` [READ] Get a Modrinth user profile by user ID or username. Example: {"id_or_username": "USERNAME"}
+- `get_users` [READ] Get many users by IDs/usernames at once. Example: {"ids": ["USERNAME"]}
+- `get_me` [AUTH] AUTH (token required). User profile from the auth token. Example: {}
+- `get_user_projects` [READ] List all projects owned by a Modrinth user (by ID or username). Example: {"id_or_username": "USERNAME"}
+- `get_followed_projects` [AUTH] AUTH (token required). Projects a user follows. Example: {"id_or_username": "USERNAME"}
+- `modify_user` [WRITE] WRITE (token + confirm=true required). Edit own profile (username, email, bio, payout data...). Example: {"id_or_username": "ID_OR_USERNAME", "data": {}, "confirm": true}
+- `change_user_icon` [WRITE] WRITE (token + confirm=true required). Upload local image as own avatar. Example: {"id_or_username": "ID_OR_USERNAME", "file_path": "FILE_PATH", "confirm": true}
+- `delete_user_icon` [WRITE] WRITE (token + confirm=true required). Remove own avatar. Example: {"id_or_username": "ID_OR_USERNAME", "confirm": true}
+- `payout_history` [AUTH] AUTH (token required). Own payout history. Example: {"id_or_username": "ID_OR_USERNAME"}
+- `withdraw_payout` [WRITE] WRITE (token + confirm=true required). Withdraw own payout balance. Fees may be withheld; read Modrinth frontend warnings first. Example: {"id_or_username": "ID_OR_USERNAME", "confirm": true}
+
+### Notifications
+- `list_notifications` [AUTH] AUTH. List own notifications by user ID (token required). Example: {"user_id": "USER_ID"}
+- `get_notifications` [AUTH] AUTH (token required). Get specific notifications by IDs. Example: {"ids": ["NOTIFICATION_ID"]}
+- `get_notification` [AUTH] AUTH (token required). Get one notification by ID. Example: {"id": "ID"}
+- `read_notification` [WRITE] WRITE (token + confirm=true required). Mark one notification as read. Example: {"id": "ID", "confirm": true}
+- `read_notifications` [WRITE] WRITE (token + confirm=true required). Mark many notifications as read. Example: {"ids": ["VALUE"], "confirm": true}
+- `delete_notification` [WRITE] WRITE. Delete/mark-read own notification by ID. Example: {"id": "ID", "confirm": true}
+- `delete_notifications` [WRITE] WRITE (token + confirm=true required). Delete many notifications by IDs. Example: {"ids": ["VALUE"], "confirm": true}
+
+### Threads & reports
+- `get_threads` [AUTH] AUTH (token required). Get threads by IDs. Example: {"ids": ["VALUE"]}
+- `get_thread` [AUTH] AUTH (token required). Get one thread with messages. Example: {"id": "THREAD_ID"}
+- `send_thread_message` [WRITE] WRITE (token + confirm=true required). Send a message in a thread (data: body, replying_to optional). Example: {"id": "THREAD_ID", "data": {"body": "Hello"}, "confirm": true}
+- `delete_thread_message` [WRITE] WRITE (token + confirm=true required). Delete own thread message. Example: {"id": "ID", "confirm": true}
+- `submit_report` [WRITE] WRITE (token + confirm=true required). Report a project/user/version (data: report_type, item_id, item_type, body). Example: {"data": {"report_type": "spam", "item_id": "PROJECT_ID", "item_type": "project", "body": "Reason"}, "confirm": true}
+- `get_reports` [AUTH] AUTH (token required). Get reports by IDs. Example: {"ids": ["VALUE"]}
+- `get_report` [AUTH] AUTH (token required). Get one report. Example: {"id": "ID"}
+- `get_open_reports` [AUTH] AUTH (token required). List open reports (moderation). Example: {}
+- `modify_report` [WRITE] WRITE (token + confirm=true required). Edit/close a report (data: closed etc.). Example: {"id": "ID", "data": {}, "confirm": true}
+
+### Teams
+- `get_teams` [READ] Get members of many teams by team IDs. Example: {"ids": ["VALUE"]}
+- `get_team_members` [READ] Members of a team. Example: {"team_id": "TEAM_ID"}
+- `add_team_member` [WRITE] WRITE (token + confirm=true required). Invite a user to own team (data: user_id, role, permissions, payouts_split). Example: {"team_id": "TEAM_ID", "data": {"user_id": "USER_ID", "role": "Developer"}, "confirm": true}
+- `modify_team_member` [WRITE] WRITE (token + confirm=true required). Edit a team member role/permissions/payouts_split. Example: {"team_id": "TEAM_ID", "user_id": "USER_ID", "data": {}, "confirm": true}
+- `delete_team_member` [WRITE] WRITE (token + confirm=true required). Remove a member from own team. Example: {"team_id": "TEAM_ID", "user_id": "USER_ID", "confirm": true}
+- `join_team` [WRITE] WRITE (token + confirm=true required). Accept a team invite / join a team. Example: {"team_id": "TEAM_ID", "confirm": true}
+- `transfer_team_ownership` [WRITE] WRITE (token + confirm=true required). Transfer team ownership to another member (data: user_id). Example: {"team_id": "TEAM_ID", "data": {}, "confirm": true}
+
+### Tags & misc
+- `tags` [READ] List valid tag values: category, loader, game_version, license, donation_platform, report_type, project_type or side_type. Use these values in search facets/filters. Example: {"type": "loader"}
+- `license_text` [READ] Full text of a license by SPDX id, e.g. MIT. Example: {"id": "MIT"}
+- `statistics` [READ] Site-wide Modrinth statistics: total projects, versions, files, authors and downloads. Example: {}
+- `forge_updates` [READ] Forge update-checker JSON for a project. Example: {"id_or_slug": "PROJECT_SLUG"}

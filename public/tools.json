@@ -1,0 +1,2471 @@
+{
+  "name": "modrinth-mcp",
+  "version": "1.3.0",
+  "by": "Its2Pawan",
+  "tools": [
+    {
+      "name": "search_projects",
+      "title": "Search Modrinth projects",
+      "description": "Search Modrinth projects (mods, modpacks, resource packs, shaders, plugins, datapacks). Facets filter results, e.g. [[\"project_type:mod\"],[\"categories:fabric\"],[\"versions:1.21.1\"]]. Facet groups are ANDed, values inside a group are ORed.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "query": {
+            "description": "Search text, e.g. 'sodium'",
+            "type": "string"
+          },
+          "facets": {
+            "description": "Facet groups, e.g. [[\"project_type:mod\"],[\"categories:fabric\"],[\"versions:1.21.1\"],[\"license:mit\"]]",
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "index": {
+            "description": "Sort order (default relevance)",
+            "type": "string",
+            "enum": [
+              "relevance",
+              "downloads",
+              "follows",
+              "newest",
+              "updated"
+            ]
+          },
+          "offset": {
+            "description": "Pagination offset",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "description": "Results per page, max 100 (default 10)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        }
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Projects",
+      "kind": "READ",
+      "example": {
+        "query": "sodium",
+        "facets": [
+          [
+            "project_type:mod"
+          ],
+          [
+            "categories:fabric"
+          ],
+          [
+            "versions:1.21.1"
+          ]
+        ],
+        "index": "downloads",
+        "limit": 10
+      }
+    },
+    {
+      "name": "get_project",
+      "title": "Get Modrinth project",
+      "description": "Get full details of one Modrinth project by its ID (8-char) or slug, e.g. 'sodium' or 'AANobbMI'.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id_or_slug": {
+            "type": "string",
+            "description": "Project ID or slug"
+          }
+        },
+        "required": [
+          "id_or_slug"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Projects",
+      "kind": "READ",
+      "example": {
+        "id_or_slug": "sodium"
+      }
+    },
+    {
+      "name": "list_versions",
+      "title": "List project versions",
+      "description": "List versions/files of a Modrinth project, optionally filtered by loaders and game versions. Each version includes downloadable files with URLs and hashes.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id_or_slug": {
+            "type": "string",
+            "description": "Project ID or slug"
+          },
+          "loaders": {
+            "description": "e.g. ['fabric','forge','neoforge','quilt','paper']",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "game_versions": {
+            "description": "e.g. ['1.21.1','1.20.1']",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "featured": {
+            "description": "Only featured versions when true",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id_or_slug"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Versions",
+      "kind": "READ",
+      "example": {
+        "id_or_slug": "sodium",
+        "loaders": [
+          "fabric"
+        ],
+        "game_versions": [
+          "1.21.1"
+        ]
+      }
+    },
+    {
+      "name": "get_version",
+      "title": "Get Modrinth version",
+      "description": "Get one version by its version ID, including files and dependencies.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Version ID (8-char)"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Versions",
+      "kind": "READ",
+      "example": {
+        "id": "VERSION_ID"
+      }
+    },
+    {
+      "name": "version_by_hash",
+      "title": "Get version by file hash",
+      "description": "Identify which Modrinth version a file belongs to, using its SHA-1 or SHA-512 hash. Useful to check what mod jar a user has.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "hash": {
+            "type": "string",
+            "description": "File hash (hex)"
+          },
+          "algorithm": {
+            "description": "Hash algorithm (default sha1)",
+            "type": "string",
+            "enum": [
+              "sha1",
+              "sha512"
+            ]
+          }
+        },
+        "required": [
+          "hash"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Version files",
+      "kind": "READ",
+      "example": {
+        "hash": "SHA1_OF_JAR",
+        "algorithm": "sha1"
+      }
+    },
+    {
+      "name": "get_user",
+      "title": "Get Modrinth user",
+      "description": "Get a Modrinth user profile by user ID or username.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id_or_username": {
+            "type": "string",
+            "description": "User ID or username"
+          }
+        },
+        "required": [
+          "id_or_username"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Users",
+      "kind": "READ",
+      "example": {
+        "id_or_username": "USERNAME"
+      }
+    },
+    {
+      "name": "get_user_projects",
+      "title": "List a user's projects",
+      "description": "List all projects owned by a Modrinth user (by ID or username).",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id_or_username": {
+            "type": "string",
+            "description": "User ID or username"
+          }
+        },
+        "required": [
+          "id_or_username"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Users",
+      "kind": "READ",
+      "example": {
+        "id_or_username": "USERNAME"
+      }
+    },
+    {
+      "name": "tags",
+      "title": "List Modrinth tags",
+      "description": "List valid tag values: category, loader, game_version, license, donation_platform, report_type, project_type or side_type. Use these values in search facets/filters.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "category",
+              "loader",
+              "game_version",
+              "license",
+              "donation_platform",
+              "report_type",
+              "project_type",
+              "side_type"
+            ],
+            "description": "Tag type to list"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Tags & misc",
+      "kind": "READ",
+      "example": {
+        "type": "loader"
+      }
+    },
+    {
+      "name": "statistics",
+      "title": "Modrinth statistics",
+      "description": "Site-wide Modrinth statistics: total projects, versions, files, authors and downloads.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {}
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Tags & misc",
+      "kind": "READ",
+      "example": {}
+    },
+    {
+      "name": "create_project",
+      "title": "Create Modrinth project",
+      "description": "WRITE. Create own project. data needs slug,title,description,body,categories,client_side,server_side,project_type,license_id etc. Optional local icon_path.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {},
+            "description": "Modrinth API data object; see docs.modrinth.com/api"
+          },
+          "icon_path": {
+            "type": "string"
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Must be true only after user explicitly approves this exact write"
+          }
+        },
+        "required": [
+          "data",
+          "confirm"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Projects",
+      "kind": "WRITE",
+      "example": {
+        "data": {
+          "slug": "my-mod",
+          "title": "My Mod",
+          "description": "Short summary",
+          "body": "# My Mod",
+          "categories": [
+            "utility"
+          ],
+          "client_side": "required",
+          "server_side": "optional",
+          "project_type": "mod",
+          "license_id": "MIT"
+        },
+        "confirm": true
+      }
+    },
+    {
+      "name": "modify_project",
+      "title": "Modify Modrinth project",
+      "description": "WRITE. Edit own project fields (title, description, body, categories, license, links, requested_status...).",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id_or_slug": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {},
+            "description": "Modrinth API data object; see docs.modrinth.com/api"
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Must be true only after user explicitly approves this exact write"
+          }
+        },
+        "required": [
+          "id_or_slug",
+          "data",
+          "confirm"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Projects",
+      "kind": "WRITE",
+      "example": {
+        "id_or_slug": "my-mod",
+        "data": {
+          "description": "New summary"
+        },
+        "confirm": true
+      }
+    },
+    {
+      "name": "create_version",
+      "title": "Upload Modrinth version",
+      "description": "WRITE. Upload version files from local paths. data needs project_id,name,version_number,game_versions,loaders,version_type,dependencies,changelog.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {},
+            "description": "Modrinth API data object; see docs.modrinth.com/api"
+          },
+          "file_paths": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Must be true only after user explicitly approves this exact write"
+          }
+        },
+        "required": [
+          "data",
+          "file_paths",
+          "confirm"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Versions",
+      "kind": "WRITE",
+      "example": {
+        "data": {
+          "project_id": "PROJECT_ID",
+          "name": "1.0.0",
+          "version_number": "1.0.0",
+          "game_versions": [
+            "1.21.1"
+          ],
+          "loaders": [
+            "fabric"
+          ],
+          "version_type": "release",
+          "dependencies": [],
+          "changelog": "First release"
+        },
+        "file_paths": [
+          "/path/to/my-mod.jar"
+        ],
+        "confirm": true
+      }
+    },
+    {
+      "name": "modify_version",
+      "title": "Modify Modrinth version",
+      "description": "WRITE. Edit own version metadata.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {},
+            "description": "Modrinth API data object; see docs.modrinth.com/api"
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Must be true only after user explicitly approves this exact write"
+          }
+        },
+        "required": [
+          "id",
+          "data",
+          "confirm"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Versions",
+      "kind": "WRITE",
+      "example": {
+        "id": "VERSION_ID",
+        "data": {
+          "version_type": "beta"
+        },
+        "confirm": true
+      }
+    },
+    {
+      "name": "add_version_files",
+      "title": "Add files to version",
+      "description": "WRITE. Upload extra files (sources/dev/javadoc/resource pack) to own version.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "file_paths": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "file_types": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Must be true only after user explicitly approves this exact write"
+          }
+        },
+        "required": [
+          "id",
+          "file_paths",
+          "confirm"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Versions",
+      "kind": "WRITE",
+      "example": {
+        "id": "ID",
+        "file_paths": [
+          "VALUE"
+        ],
+        "confirm": true
+      }
+    },
+    {
+      "name": "upload_gallery",
+      "title": "Upload gallery image",
+      "description": "WRITE. Upload local image to own project gallery.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id_or_slug": {
+            "type": "string"
+          },
+          "file_path": {
+            "type": "string"
+          },
+          "featured": {
+            "type": "boolean"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "ordering": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Must be true only after user explicitly approves this exact write"
+          }
+        },
+        "required": [
+          "id_or_slug",
+          "file_path",
+          "confirm"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Projects",
+      "kind": "WRITE",
+      "example": {
+        "id_or_slug": "ID_OR_SLUG",
+        "file_path": "FILE_PATH",
+        "confirm": true
+      }
+    },
+    {
+      "name": "change_icon",
+      "title": "Change project icon",
+      "description": "WRITE. Upload local image as own project icon.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id_or_slug": {
+            "type": "string"
+          },
+          "file_path": {
+            "type": "string"
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Must be true only after user explicitly approves this exact write"
+          }
+        },
+        "required": [
+          "id_or_slug",
+          "file_path",
+          "confirm"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Projects",
+      "kind": "WRITE",
+      "example": {
+        "id_or_slug": "ID_OR_SLUG",
+        "file_path": "FILE_PATH",
+        "confirm": true
+      }
+    },
+    {
+      "name": "follow_project",
+      "title": "Follow/unfollow project",
+      "description": "WRITE. follow=true follow, false unfollow.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id_or_slug": {
+            "type": "string"
+          },
+          "follow": {
+            "type": "boolean"
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Must be true only after user explicitly approves this exact write"
+          }
+        },
+        "required": [
+          "id_or_slug",
+          "follow",
+          "confirm"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Projects",
+      "kind": "WRITE",
+      "example": {
+        "id_or_slug": "sodium",
+        "follow": true,
+        "confirm": true
+      }
+    },
+    {
+      "name": "list_notifications",
+      "title": "List notifications",
+      "description": "AUTH. List own notifications by user ID (token required).",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Notifications",
+      "kind": "AUTH",
+      "example": {
+        "user_id": "USER_ID"
+      }
+    },
+    {
+      "name": "delete_notification",
+      "title": "Delete notification",
+      "description": "WRITE. Delete/mark-read own notification by ID.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Must be true only after user explicitly approves this exact write"
+          }
+        },
+        "required": [
+          "id",
+          "confirm"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Notifications",
+      "kind": "WRITE",
+      "example": {
+        "id": "ID",
+        "confirm": true
+      }
+    },
+    {
+      "name": "get_projects",
+      "title": "Get multiple projects",
+      "description": "Get many projects by IDs/slugs at once.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ids": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Projects",
+      "kind": "READ",
+      "example": {
+        "ids": [
+          "sodium",
+          "lithium"
+        ]
+      }
+    },
+    {
+      "name": "get_project_dependencies",
+      "title": "Project dependencies",
+      "description": "All dependencies of a project (projects + versions).",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id_or_slug": {
+            "type": "string",
+            "description": "Project ID or slug"
+          }
+        },
+        "required": [
+          "id_or_slug"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Projects",
+      "kind": "READ",
+      "example": {
+        "id_or_slug": "sodium"
+      }
+    },
+    {
+      "name": "check_project",
+      "title": "Check project validity",
+      "description": "Check if a project ID/slug exists and is valid.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id_or_slug": {
+            "type": "string",
+            "description": "Project ID or slug"
+          }
+        },
+        "required": [
+          "id_or_slug"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Projects",
+      "kind": "READ",
+      "example": {
+        "id_or_slug": "sodium"
+      }
+    },
+    {
+      "name": "random_projects",
+      "title": "Random projects",
+      "description": "Get random projects.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        }
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Projects",
+      "kind": "READ",
+      "example": {
+        "count": 5
+      }
+    },
+    {
+      "name": "get_project_team",
+      "title": "Project team members",
+      "description": "Members of a project's team.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id_or_slug": {
+            "type": "string",
+            "description": "Project ID or slug"
+          }
+        },
+        "required": [
+          "id_or_slug"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Projects",
+      "kind": "READ",
+      "example": {
+        "id_or_slug": "sodium"
+      }
+    },
+    {
+      "name": "patch_projects",
+      "title": "Modify multiple projects",
+      "description": "WRITE (token + confirm=true required). Edit many own projects with same fields.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ids": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "data": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {},
+            "description": "Modrinth API data object; see docs.modrinth.com/api"
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Must be true only after user explicitly approves this exact write"
+          }
+        },
+        "required": [
+          "ids",
+          "data",
+          "confirm"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Projects",
+      "kind": "WRITE",
+      "example": {
+        "ids": [
+          "VALUE"
+        ],
+        "data": {},
+        "confirm": true
+      }
+    },
+    {
+      "name": "delete_project",
+      "title": "Delete project",
+      "description": "WRITE (token + confirm=true required). DELETE own project permanently.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id_or_slug": {
+            "type": "string",
+            "description": "Project ID or slug"
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Must be true only after user explicitly approves this exact write"
+          }
+        },
+        "required": [
+          "id_or_slug",
+          "confirm"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Projects",
+      "kind": "WRITE",
+      "example": {
+        "id_or_slug": "ID_OR_SLUG",
+        "confirm": true
+      }
+    },
+    {
+      "name": "delete_project_icon",
+      "title": "Delete project icon",
+      "description": "WRITE (token + confirm=true required). Remove own project icon.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id_or_slug": {
+            "type": "string",
+            "description": "Project ID or slug"
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Must be true only after user explicitly approves this exact write"
+          }
+        },
+        "required": [
+          "id_or_slug",
+          "confirm"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Projects",
+      "kind": "WRITE",
+      "example": {
+        "id_or_slug": "ID_OR_SLUG",
+        "confirm": true
+      }
+    },
+    {
+      "name": "modify_gallery_image",
+      "title": "Modify gallery image",
+      "description": "WRITE (token + confirm=true required). Edit gallery image metadata (url required in data: url, featured, title, description, ordering).",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id_or_slug": {
+            "type": "string",
+            "description": "Project ID or slug"
+          },
+          "data": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {},
+            "description": "Modrinth API data object; see docs.modrinth.com/api"
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Must be true only after user explicitly approves this exact write"
+          }
+        },
+        "required": [
+          "id_or_slug",
+          "data",
+          "confirm"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Projects",
+      "kind": "WRITE",
+      "example": {
+        "id_or_slug": "ID_OR_SLUG",
+        "data": {},
+        "confirm": true
+      }
+    },
+    {
+      "name": "delete_gallery_image",
+      "title": "Delete gallery image",
+      "description": "WRITE (token + confirm=true required). Delete gallery image by its URL.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id_or_slug": {
+            "type": "string",
+            "description": "Project ID or slug"
+          },
+          "url": {
+            "type": "string"
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Must be true only after user explicitly approves this exact write"
+          }
+        },
+        "required": [
+          "id_or_slug",
+          "url",
+          "confirm"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Projects",
+      "kind": "WRITE",
+      "example": {
+        "id_or_slug": "ID_OR_SLUG",
+        "url": "URL",
+        "confirm": true
+      }
+    },
+    {
+      "name": "schedule_project",
+      "title": "Schedule project",
+      "description": "WRITE (token + confirm=true required). Schedule a project status change (data: time, requested_status).",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id_or_slug": {
+            "type": "string",
+            "description": "Project ID or slug"
+          },
+          "data": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {},
+            "description": "Modrinth API data object; see docs.modrinth.com/api"
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Must be true only after user explicitly approves this exact write"
+          }
+        },
+        "required": [
+          "id_or_slug",
+          "data",
+          "confirm"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Projects",
+      "kind": "WRITE",
+      "example": {
+        "id_or_slug": "ID_OR_SLUG",
+        "data": {},
+        "confirm": true
+      }
+    },
+    {
+      "name": "get_versions",
+      "title": "Get multiple versions",
+      "description": "Get many versions by IDs at once.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ids": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Versions",
+      "kind": "READ",
+      "example": {
+        "ids": [
+          "VERSION_ID_1",
+          "VERSION_ID_2"
+        ]
+      }
+    },
+    {
+      "name": "get_version_by_number",
+      "title": "Get version by number",
+      "description": "Get a project version by version ID or version number.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id_or_slug": {
+            "type": "string",
+            "description": "Project ID or slug"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id_or_slug",
+          "version"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Versions",
+      "kind": "READ",
+      "example": {
+        "id_or_slug": "sodium",
+        "version": "mc1.21.1-0.6.0"
+      }
+    },
+    {
+      "name": "delete_version",
+      "title": "Delete version",
+      "description": "WRITE (token + confirm=true required). DELETE own version permanently.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "ID"
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Must be true only after user explicitly approves this exact write"
+          }
+        },
+        "required": [
+          "id",
+          "confirm"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Versions",
+      "kind": "WRITE",
+      "example": {
+        "id": "ID",
+        "confirm": true
+      }
+    },
+    {
+      "name": "schedule_version",
+      "title": "Schedule version",
+      "description": "WRITE (token + confirm=true required). Schedule a version status change (data: time, requested_status).",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "ID"
+          },
+          "data": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {},
+            "description": "Modrinth API data object; see docs.modrinth.com/api"
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Must be true only after user explicitly approves this exact write"
+          }
+        },
+        "required": [
+          "id",
+          "data",
+          "confirm"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Versions",
+      "kind": "WRITE",
+      "example": {
+        "id": "ID",
+        "data": {},
+        "confirm": true
+      }
+    },
+    {
+      "name": "versions_from_hashes",
+      "title": "Versions from hashes",
+      "description": "WRITE (token + confirm=true required). Identify many files by hash at once. (POST read; confirm still required as it is a POST.)",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "hashes": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "algorithm": {
+            "type": "string",
+            "enum": [
+              "sha1",
+              "sha512"
+            ]
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Must be true only after user explicitly approves this exact write"
+          }
+        },
+        "required": [
+          "hashes",
+          "confirm"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Version files",
+      "kind": "WRITE",
+      "example": {
+        "hashes": [
+          "SHA1_1",
+          "SHA1_2"
+        ],
+        "algorithm": "sha1",
+        "confirm": true
+      }
+    },
+    {
+      "name": "latest_version_from_hash",
+      "title": "Latest version from hash",
+      "description": "WRITE (token + confirm=true required). Newest version for a file hash, filtered by loaders/game_versions.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "hash": {
+            "type": "string"
+          },
+          "algorithm": {
+            "type": "string",
+            "enum": [
+              "sha1",
+              "sha512"
+            ]
+          },
+          "loaders": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "game_versions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Must be true only after user explicitly approves this exact write"
+          }
+        },
+        "required": [
+          "hash",
+          "confirm"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Version files",
+      "kind": "WRITE",
+      "example": {
+        "hash": "SHA1_OF_JAR",
+        "loaders": [
+          "fabric"
+        ],
+        "game_versions": [
+          "1.21.1"
+        ],
+        "confirm": true
+      }
+    },
+    {
+      "name": "latest_versions_from_hashes",
+      "title": "Latest versions from hashes",
+      "description": "WRITE (token + confirm=true required). Newest versions for many file hashes, filtered by loaders/game_versions.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "hashes": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "algorithm": {
+            "type": "string",
+            "enum": [
+              "sha1",
+              "sha512"
+            ]
+          },
+          "loaders": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "game_versions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Must be true only after user explicitly approves this exact write"
+          }
+        },
+        "required": [
+          "hashes",
+          "confirm"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Version files",
+      "kind": "WRITE",
+      "example": {
+        "hashes": [
+          "SHA1_1"
+        ],
+        "loaders": [
+          "fabric"
+        ],
+        "game_versions": [
+          "1.21.1"
+        ],
+        "confirm": true
+      }
+    },
+    {
+      "name": "delete_file_by_hash",
+      "title": "Delete version file",
+      "description": "WRITE (token + confirm=true required). DELETE a version file by its hash.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "hash": {
+            "type": "string"
+          },
+          "algorithm": {
+            "type": "string",
+            "enum": [
+              "sha1",
+              "sha512"
+            ]
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Must be true only after user explicitly approves this exact write"
+          }
+        },
+        "required": [
+          "hash",
+          "confirm"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Version files",
+      "kind": "WRITE",
+      "example": {
+        "hash": "HASH",
+        "confirm": true
+      }
+    },
+    {
+      "name": "get_users",
+      "title": "Get multiple users",
+      "description": "Get many users by IDs/usernames at once.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ids": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Users",
+      "kind": "READ",
+      "example": {
+        "ids": [
+          "USERNAME"
+        ]
+      }
+    },
+    {
+      "name": "get_me",
+      "title": "Get own user",
+      "description": "AUTH (token required). User profile from the auth token.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {}
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Users",
+      "kind": "AUTH",
+      "example": {}
+    },
+    {
+      "name": "get_followed_projects",
+      "title": "Followed projects",
+      "description": "AUTH (token required). Projects a user follows.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id_or_username": {
+            "type": "string",
+            "description": "User ID or username"
+          }
+        },
+        "required": [
+          "id_or_username"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Users",
+      "kind": "AUTH",
+      "example": {
+        "id_or_username": "USERNAME"
+      }
+    },
+    {
+      "name": "modify_user",
+      "title": "Modify user",
+      "description": "WRITE (token + confirm=true required). Edit own profile (username, email, bio, payout data...).",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id_or_username": {
+            "type": "string",
+            "description": "User ID or username"
+          },
+          "data": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {},
+            "description": "Modrinth API data object; see docs.modrinth.com/api"
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Must be true only after user explicitly approves this exact write"
+          }
+        },
+        "required": [
+          "id_or_username",
+          "data",
+          "confirm"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Users",
+      "kind": "WRITE",
+      "example": {
+        "id_or_username": "ID_OR_USERNAME",
+        "data": {},
+        "confirm": true
+      }
+    },
+    {
+      "name": "change_user_icon",
+      "title": "Change user avatar",
+      "description": "WRITE (token + confirm=true required). Upload local image as own avatar.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id_or_username": {
+            "type": "string",
+            "description": "User ID or username"
+          },
+          "file_path": {
+            "type": "string"
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Must be true only after user explicitly approves this exact write"
+          }
+        },
+        "required": [
+          "id_or_username",
+          "file_path",
+          "confirm"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Users",
+      "kind": "WRITE",
+      "example": {
+        "id_or_username": "ID_OR_USERNAME",
+        "file_path": "FILE_PATH",
+        "confirm": true
+      }
+    },
+    {
+      "name": "delete_user_icon",
+      "title": "Delete user avatar",
+      "description": "WRITE (token + confirm=true required). Remove own avatar.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id_or_username": {
+            "type": "string",
+            "description": "User ID or username"
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Must be true only after user explicitly approves this exact write"
+          }
+        },
+        "required": [
+          "id_or_username",
+          "confirm"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Users",
+      "kind": "WRITE",
+      "example": {
+        "id_or_username": "ID_OR_USERNAME",
+        "confirm": true
+      }
+    },
+    {
+      "name": "payout_history",
+      "title": "Payout history",
+      "description": "AUTH (token required). Own payout history.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id_or_username": {
+            "type": "string",
+            "description": "User ID or username"
+          }
+        },
+        "required": [
+          "id_or_username"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Users",
+      "kind": "AUTH",
+      "example": {
+        "id_or_username": "ID_OR_USERNAME"
+      }
+    },
+    {
+      "name": "withdraw_payout",
+      "title": "Withdraw payout",
+      "description": "WRITE (token + confirm=true required). Withdraw own payout balance. Fees may be withheld; read Modrinth frontend warnings first.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id_or_username": {
+            "type": "string",
+            "description": "User ID or username"
+          },
+          "data": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {},
+            "description": "Modrinth API data object; see docs.modrinth.com/api"
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Must be true only after user explicitly approves this exact write"
+          }
+        },
+        "required": [
+          "id_or_username",
+          "confirm"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Users",
+      "kind": "WRITE",
+      "example": {
+        "id_or_username": "ID_OR_USERNAME",
+        "confirm": true
+      }
+    },
+    {
+      "name": "get_notifications",
+      "title": "Get notifications by IDs",
+      "description": "AUTH (token required). Get specific notifications by IDs.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ids": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Notifications",
+      "kind": "AUTH",
+      "example": {
+        "ids": [
+          "NOTIFICATION_ID"
+        ]
+      }
+    },
+    {
+      "name": "get_notification",
+      "title": "Get notification",
+      "description": "AUTH (token required). Get one notification by ID.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "ID"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Notifications",
+      "kind": "AUTH",
+      "example": {
+        "id": "ID"
+      }
+    },
+    {
+      "name": "read_notification",
+      "title": "Mark notification read",
+      "description": "WRITE (token + confirm=true required). Mark one notification as read.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "ID"
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Must be true only after user explicitly approves this exact write"
+          }
+        },
+        "required": [
+          "id",
+          "confirm"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Notifications",
+      "kind": "WRITE",
+      "example": {
+        "id": "ID",
+        "confirm": true
+      }
+    },
+    {
+      "name": "read_notifications",
+      "title": "Mark notifications read",
+      "description": "WRITE (token + confirm=true required). Mark many notifications as read.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ids": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Must be true only after user explicitly approves this exact write"
+          }
+        },
+        "required": [
+          "ids",
+          "confirm"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Notifications",
+      "kind": "WRITE",
+      "example": {
+        "ids": [
+          "VALUE"
+        ],
+        "confirm": true
+      }
+    },
+    {
+      "name": "delete_notifications",
+      "title": "Delete notifications",
+      "description": "WRITE (token + confirm=true required). Delete many notifications by IDs.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ids": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Must be true only after user explicitly approves this exact write"
+          }
+        },
+        "required": [
+          "ids",
+          "confirm"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Notifications",
+      "kind": "WRITE",
+      "example": {
+        "ids": [
+          "VALUE"
+        ],
+        "confirm": true
+      }
+    },
+    {
+      "name": "get_threads",
+      "title": "Get threads by IDs",
+      "description": "AUTH (token required). Get threads by IDs.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ids": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Threads & reports",
+      "kind": "AUTH",
+      "example": {
+        "ids": [
+          "VALUE"
+        ]
+      }
+    },
+    {
+      "name": "get_thread",
+      "title": "Get thread",
+      "description": "AUTH (token required). Get one thread with messages.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "ID"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Threads & reports",
+      "kind": "AUTH",
+      "example": {
+        "id": "THREAD_ID"
+      }
+    },
+    {
+      "name": "send_thread_message",
+      "title": "Send thread message",
+      "description": "WRITE (token + confirm=true required). Send a message in a thread (data: body, replying_to optional).",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "ID"
+          },
+          "data": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {},
+            "description": "Modrinth API data object; see docs.modrinth.com/api"
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Must be true only after user explicitly approves this exact write"
+          }
+        },
+        "required": [
+          "id",
+          "data",
+          "confirm"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Threads & reports",
+      "kind": "WRITE",
+      "example": {
+        "id": "THREAD_ID",
+        "data": {
+          "body": "Hello"
+        },
+        "confirm": true
+      }
+    },
+    {
+      "name": "delete_thread_message",
+      "title": "Delete thread message",
+      "description": "WRITE (token + confirm=true required). Delete own thread message.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "ID"
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Must be true only after user explicitly approves this exact write"
+          }
+        },
+        "required": [
+          "id",
+          "confirm"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Threads & reports",
+      "kind": "WRITE",
+      "example": {
+        "id": "ID",
+        "confirm": true
+      }
+    },
+    {
+      "name": "submit_report",
+      "title": "Submit report",
+      "description": "WRITE (token + confirm=true required). Report a project/user/version (data: report_type, item_id, item_type, body).",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {},
+            "description": "Modrinth API data object; see docs.modrinth.com/api"
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Must be true only after user explicitly approves this exact write"
+          }
+        },
+        "required": [
+          "data",
+          "confirm"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Threads & reports",
+      "kind": "WRITE",
+      "example": {
+        "data": {
+          "report_type": "spam",
+          "item_id": "PROJECT_ID",
+          "item_type": "project",
+          "body": "Reason"
+        },
+        "confirm": true
+      }
+    },
+    {
+      "name": "get_reports",
+      "title": "Get reports by IDs",
+      "description": "AUTH (token required). Get reports by IDs.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ids": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Threads & reports",
+      "kind": "AUTH",
+      "example": {
+        "ids": [
+          "VALUE"
+        ]
+      }
+    },
+    {
+      "name": "get_report",
+      "title": "Get report",
+      "description": "AUTH (token required). Get one report.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "ID"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Threads & reports",
+      "kind": "AUTH",
+      "example": {
+        "id": "ID"
+      }
+    },
+    {
+      "name": "get_open_reports",
+      "title": "Open reports",
+      "description": "AUTH (token required). List open reports (moderation).",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Threads & reports",
+      "kind": "AUTH",
+      "example": {}
+    },
+    {
+      "name": "modify_report",
+      "title": "Modify report",
+      "description": "WRITE (token + confirm=true required). Edit/close a report (data: closed etc.).",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "ID"
+          },
+          "data": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {},
+            "description": "Modrinth API data object; see docs.modrinth.com/api"
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Must be true only after user explicitly approves this exact write"
+          }
+        },
+        "required": [
+          "id",
+          "data",
+          "confirm"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Threads & reports",
+      "kind": "WRITE",
+      "example": {
+        "id": "ID",
+        "data": {},
+        "confirm": true
+      }
+    },
+    {
+      "name": "get_teams",
+      "title": "Get multiple teams",
+      "description": "Get members of many teams by team IDs.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ids": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Teams",
+      "kind": "READ",
+      "example": {
+        "ids": [
+          "VALUE"
+        ]
+      }
+    },
+    {
+      "name": "get_team_members",
+      "title": "Team members",
+      "description": "Members of a team.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "team_id": {
+            "type": "string",
+            "description": "ID"
+          }
+        },
+        "required": [
+          "team_id"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Teams",
+      "kind": "READ",
+      "example": {
+        "team_id": "TEAM_ID"
+      }
+    },
+    {
+      "name": "add_team_member",
+      "title": "Add team member",
+      "description": "WRITE (token + confirm=true required). Invite a user to own team (data: user_id, role, permissions, payouts_split).",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "team_id": {
+            "type": "string",
+            "description": "ID"
+          },
+          "data": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {},
+            "description": "Modrinth API data object; see docs.modrinth.com/api"
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Must be true only after user explicitly approves this exact write"
+          }
+        },
+        "required": [
+          "team_id",
+          "data",
+          "confirm"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Teams",
+      "kind": "WRITE",
+      "example": {
+        "team_id": "TEAM_ID",
+        "data": {
+          "user_id": "USER_ID",
+          "role": "Developer"
+        },
+        "confirm": true
+      }
+    },
+    {
+      "name": "modify_team_member",
+      "title": "Modify team member",
+      "description": "WRITE (token + confirm=true required). Edit a team member role/permissions/payouts_split.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "team_id": {
+            "type": "string",
+            "description": "ID"
+          },
+          "user_id": {
+            "type": "string",
+            "description": "ID"
+          },
+          "data": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {},
+            "description": "Modrinth API data object; see docs.modrinth.com/api"
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Must be true only after user explicitly approves this exact write"
+          }
+        },
+        "required": [
+          "team_id",
+          "user_id",
+          "data",
+          "confirm"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Teams",
+      "kind": "WRITE",
+      "example": {
+        "team_id": "TEAM_ID",
+        "user_id": "USER_ID",
+        "data": {},
+        "confirm": true
+      }
+    },
+    {
+      "name": "delete_team_member",
+      "title": "Remove team member",
+      "description": "WRITE (token + confirm=true required). Remove a member from own team.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "team_id": {
+            "type": "string",
+            "description": "ID"
+          },
+          "user_id": {
+            "type": "string",
+            "description": "ID"
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Must be true only after user explicitly approves this exact write"
+          }
+        },
+        "required": [
+          "team_id",
+          "user_id",
+          "confirm"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Teams",
+      "kind": "WRITE",
+      "example": {
+        "team_id": "TEAM_ID",
+        "user_id": "USER_ID",
+        "confirm": true
+      }
+    },
+    {
+      "name": "join_team",
+      "title": "Join team",
+      "description": "WRITE (token + confirm=true required). Accept a team invite / join a team.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "team_id": {
+            "type": "string",
+            "description": "ID"
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Must be true only after user explicitly approves this exact write"
+          }
+        },
+        "required": [
+          "team_id",
+          "confirm"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Teams",
+      "kind": "WRITE",
+      "example": {
+        "team_id": "TEAM_ID",
+        "confirm": true
+      }
+    },
+    {
+      "name": "transfer_team_ownership",
+      "title": "Transfer team ownership",
+      "description": "WRITE (token + confirm=true required). Transfer team ownership to another member (data: user_id).",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "team_id": {
+            "type": "string",
+            "description": "ID"
+          },
+          "data": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {},
+            "description": "Modrinth API data object; see docs.modrinth.com/api"
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Must be true only after user explicitly approves this exact write"
+          }
+        },
+        "required": [
+          "team_id",
+          "data",
+          "confirm"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Teams",
+      "kind": "WRITE",
+      "example": {
+        "team_id": "TEAM_ID",
+        "data": {},
+        "confirm": true
+      }
+    },
+    {
+      "name": "license_text",
+      "title": "License text",
+      "description": "Full text of a license by SPDX id, e.g. MIT.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Tags & misc",
+      "kind": "READ",
+      "example": {
+        "id": "MIT"
+      }
+    },
+    {
+      "name": "forge_updates",
+      "title": "Forge updates JSON",
+      "description": "Forge update-checker JSON for a project.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id_or_slug": {
+            "type": "string",
+            "description": "Project ID or slug"
+          }
+        },
+        "required": [
+          "id_or_slug"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      },
+      "category": "Tags & misc",
+      "kind": "READ",
+      "example": {
+        "id_or_slug": "PROJECT_SLUG"
+      }
+    }
+  ]
+}
